@@ -12,7 +12,7 @@
 
   /* Sends the answers, then the video in pieces, to google/Code.gs. If the connection drops, pressing Submit again
      carries on from the last piece that arrived, because the same key is used each time. */
-  var CHUNK = 4 * 1024 * 1024;
+  var CHUNK = 8 * 1024 * 1024;   // 8 MB pieces: half the round trips of 4 MB (a multiple of 256 KB, as Drive requires)
   async function sendApplication(data, clip, progress) {
     if (CONFIG.draft) return;
     var key = sendKey(data, clip), size = clip.blob.size;
@@ -309,7 +309,7 @@
   $('camStart').onclick = function () {
     // About 1.5 Mbit/s: clear enough to see and hear, and about 24 MB for 2 minutes on a slow connection.
     var type = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
-    var o = { videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 }; if (type) o.mimeType = type;
+    var o = { videoBitsPerSecond: 1000000, audioBitsPerSecond: 96000 }; if (type) o.mimeType = type;
     chunks = [];
     try { rec = new MediaRecorder(stream, o); }
     catch (e) { stopCamera(); $('camMsg').textContent = 'This browser cannot record video. Close this window and select “Upload video”.'; return camState('blocked'); }
