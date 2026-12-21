@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference | DGI Summer Programme 2027</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0B0A">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="draft" data-draft><span>Draft for DGI review. Nothing you enter is sent anywhere. The names below are made up.</span></div>
+<header class="top"><div class="in"><a class="logo" href="https://dgi.edu.bt" target="_blank" rel="noopener"><img src="img/dgi-white.png" alt="Druk Gyalpo’s Institute website (opens in a new tab)"></a></div></header>
+<div class="layout single">
+<main>
+  <form id="form" class="step" novalidate>
+    <h1 tabindex="-1">Reference for <span data-applicant>Sample Student</span></h1>
+    <p class="lede"><span data-applicant>Sample Student</span> has applied to the 2027 DGI Summer Programme and has nominated you as their referee. The programme brings together students aged 14 to 18 from Bhutan and around the world at Druk Gyalpo’s Institute in Paro, Bhutan, from 4 to 20 July 2027.</p>
+    <p class="lede">Thank you for taking the time to support this application. We would greatly appreciate it if you could complete this form <b data-until="2027-05-21T00:00:00+06:00">by 20 May 2027</b>.</p>
+    <p class="lede">Your reference is confidential and will not be shared with the applicant. All fields are required unless marked optional.</p>
+
+    <section class="part">
+      <h2>Knowledge of the applicant</h2>
+      <div class="field" data-required="State how long and in what capacity you have known the applicant">
+        <label for="known">How long, and in what capacity, have you known the applicant?</label>
+        <input type="text" id="known" name="known" placeholder="e.g. Two years, as their science teacher">
+      </div>
+      <div class="field" data-required="Describe an occasion that illustrates the applicant’s character or abilities" data-rule="words" data-min="20" data-max="250">
+        <label for="example">Please describe a specific occasion that illustrates the applicant’s character or abilities.</label>
+        <p class="hint">20 to 250 words</p>
+        <textarea id="example" name="example"></textarea>
+        <p class="words" data-words="example"></p>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2>Assessment</h2>
+      <p class="note">Please rate the applicant in comparison with other students of the same age whom you have known.</p>
+      <div id="traits"></div>
+    </section>
+
+    <section class="part">
+      <h2>Recommendation</h2>
+      <fieldset class="field" data-required="Select your overall recommendation">
+        <legend>What is your overall recommendation?</legend>
+        <div class="choices stack">
+          <label><input type="radio" name="recommend" value="Strongly recommend">Strongly recommend</label>
+          <label><input type="radio" name="recommend" value="Recommend">Recommend</label>
+          <label><input type="radio" name="recommend" value="Recommend with reservations">Recommend with reservations</label>
+          <label><input type="radio" name="recommend" value="Do not recommend">Do not recommend</label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="support">Is there any support the applicant may need while living away from home? <span class="opt">(optional)</span></label>
+        <textarea id="support" name="support" style="min-height:100px"></textarea>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2>Referee declaration</h2>
+      <div class="field" data-required="Agree to the referee declaration">
+        <label class="agree"><input type="checkbox" name="confirm" value="Yes"><span>I confirm that I am <span data-referee>Sample Teacher</span>, that I am not a family member or relative of the applicant, and that this reference is my own honest assessment.</span></label>
+      </div>
+      <div data-errors></div>
+      <p class="final">Please review your reference carefully. Changes cannot be made after submission.</p>
+      <div class="nav"><button class="btn" type="submit">Submit reference</button></div>
+    </section>
+    <p class="saved">Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a></p>
+  </form>
+  <section class="step" id="done" hidden>
+    <h1 tabindex="-1">Thank you for your reference</h1>
+    <p class="lede">Your reference has been submitted, and no further action is required. We are sincerely grateful for your time and support.</p>
+    <p class="lede" data-draft><span style="background:#FFE58A;color:#2B2100;padding:1px 5px">This is a draft, so nothing was sent.</span></p>
+  </section>
+</main>
+</div>
+<script>
+// One row of choices for each quality. Runs before form.js so the checks see them.
+(function () {
+  var scale = ['Below average', 'Average', 'Above average', 'Outstanding', 'Unable to assess'];
+  [['curiosity', 'Intellectual curiosity'], ['others', 'Consideration for others and teamwork'],
+   ['resilience', 'Resilience and perseverance'], ['openness', 'Openness to other cultures and perspectives']].forEach(function (t) {
+    var f = document.createElement('fieldset'); f.className = 'field'; f.dataset.required = 'Select a rating for “' + t[1] + '”';
+    f.innerHTML = '<legend>' + t[1] + '</legend><div class="choices scale">' + scale.map(function (s) {
+      return '<label><input type="radio" name="' + t[0] + '" value="' + s + '">' + s + '</label>'; }).join('') + '</div>';
+    document.getElementById('traits').appendChild(f);
+  });
+})();
+</script>
+<script src="config.js"></script>
+<script src="form.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('form'), button = form.querySelector('[type=submit]'), token = location.hash.slice(1);
+  function finish(text, note) {
+    var d = document.getElementById('done');
+    form.hidden = true; d.hidden = false;
+    d.querySelector('h1').textContent = text; d.querySelector('.lede').textContent = note;
+    scrollTo(0, 0); d.querySelector('h1').focus();
+  }
+  if (!DGI_CONFIG.draft) {
+    DGIForm.$$('[data-draft]').forEach(function (e) { e.remove(); });
+    form.hidden = true;   // shown once the private link has been checked
+    DGIForm.call({ action: 'refInfo', token: token }).then(function (r) {
+      DGIForm.$$('[data-applicant]').forEach(function (e) { e.textContent = r.applicant; });
+      DGIForm.$$('[data-referee]').forEach(function (e) { e.textContent = r.referee; });
+      form.hidden = false;
+    }).catch(function (e) { finish('This form is unavailable', e.shown ? e.message : 'Please check your connection and open the link again.'); });
+  }
+  // Pressing Enter in a box should not submit a form that is only half complete.
+  form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = DGIForm.validate(form, true); DGIForm.showErrors(form, bad);
+    if (bad.length || button.disabled) return;
+    var a = {};
+    ['known', 'example', 'curiosity', 'others', 'resilience', 'openness', 'support', 'recommend', 'confirm'].forEach(function (n) { a[n] = DGIForm.value(n); });
+    button.disabled = true; button.textContent = 'Submitting…';
+    (DGI_CONFIG.draft ? Promise.resolve() : DGIForm.call({ action: 'refSubmit', token: token, answers: a })).then(function () {
+      finish('Thank you for your reference', 'Your reference has been submitted, and no further action is required. We are sincerely grateful for your time and support.');
+    }).catch(function (err) {
+      button.disabled = false; button.textContent = 'Submit reference';
+      DGIForm.showErrors(form, [{ message: err.shown ? err.message : 'Your reference could not be sent. Please check your connection and submit again.', target: button }]);
+    });
+  });
+})();
+</script>
+</body>
+</html>
