@@ -2130,3 +2130,9 @@ body.v2 main .ct-hero a.ct-addr,body.v2 main .ct-hero a.ct-addr:visited{color:#1
 .v2 main a.ct-btn,.v2 main a.ct-btn:hover{color:#1d1d1f}
 @media (max-width:600px){ .ct-mail{align-items:flex-start} }
 .pb-close::before{content:none}
+/* Apply, back in the top bar (22 Dec 2026): a slim pill before the magnifier, as apple.com keeps "Buy" in
+   its product bars. Small enough to sit quietly in the bar; on every page and every screen size. */
+.head-apply{display:inline-flex;flex:none;align-items:center;height:24px;padding:0 12px;border-radius:999px;background:var(--cherry);color:#fff;font:500 12px/1 var(--sans);letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:background .2s}
+.head-apply:hover{background:var(--cherry-dark);color:#fff}
+.head-apply:focus-visible{outline:2px solid var(--cherry);outline-offset:3px}
+@media (max-width:980px){.head-apply{height:28px;padding:0 14px;font-size:13px}}
