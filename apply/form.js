@@ -17,10 +17,11 @@ var DGIForm = (function () {
   var rules = {
     email: function (v) { return !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a full email address, such as name@example.com'; },
     phone: function (v) { return !v || /^\+[\d\s().-]{7,22}$/.test(v) ? '' : 'Enter the phone number with its country code, starting with +'; },
+    yes: function (v) { return v === 'No' ? 'This answer does not meet the eligibility requirements' : ''; },
     words: function (v, f) {
       var n = words(v), min = +f.dataset.min || 0, max = +f.dataset.max;
-      if (v && n < min) return 'Write at least ' + min + ' words. You have ' + n + ' so far';
-      return n > max ? 'Shorten your answer to ' + max + ' words. It is ' + n + ' now' : '';
+      if (v && n < min) return 'Write at least ' + min + ' words. The current length is ' + n;
+      return n > max ? 'Reduce your answer to ' + max + ' words. The current length is ' + n : '';
     }
   };
   function isHidden(f) { return !!f.closest('[hidden]') && !f.closest('[hidden]').matches('.step, [data-screen]'); }
@@ -81,6 +82,89 @@ var DGIForm = (function () {
   }
   counters();
 
+  /* The first section asks whether the person can apply at all, and answers at once. The rest of the form stays
+     closed until every answer fits and "Proceed to application" is pressed. If an answer is changed later so
+     that it no longer fits, the form closes again; nothing already written is lost.
+     judge() returns { done: every question is answered, why: [reasons they cannot apply], more: a helpful link }. */
+  function gate(form, judge) {
+    var box = document.getElementById('verdict'), opened = false, shown = null;
+    function draw() {
+      var j = judge(), no = j.why.length > 0, ok = j.done && !no, state = no ? 'no' + j.why.join() + j.more : ok ? 'ok' + opened : 'wait';
+      form.classList.toggle('locked', !(ok && opened));
+      if (state === shown) return;
+      shown = state; box.className = 'verdict' + (no ? ' no' : ok ? ' yes' : ''); box.textContent = '';
+      if (!no && !ok) return;
+      var h = document.createElement('h3'); h.textContent = no ? 'You do not meet the eligibility requirements' : 'You meet the eligibility requirements'; box.append(h);
+      if (no) {
+        j.why.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; box.append(p); });
+        var m = document.createElement('p'); m.innerHTML = (j.more ? j.more + ' ' : '') + 'For enquiries, please contact <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a>.'; box.append(m);
+      } else if (!opened) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Proceed to application';
+        b.onclick = function () {
+          opened = true; draw(); form.dispatchEvent(new Event('input', { bubbles: true }));
+          var next = $$('.part', form)[1];
+          next.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); next.querySelector('h2').focus({ preventScroll: true });
+        };
+        box.append(b);
+      }
+    }
+    form.addEventListener('submit', function (e) { if (form.classList.contains('locked')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    draw();
+    return { draw: draw, open: function (on) { opened = on; draw(); } };
+  }
+  /* Once the form is in view, the bar names the section being completed,
+     draws how far along it is, and opens a list of every section, with a tick for each complete one.
+     Returns a function that works the ticks out again. */
+  function sections(form, problems) {
+    var parts = $$('.part', form), where = document.getElementById('where'), list = document.getElementById('parts'), line = document.getElementById('lineOn'),
+        calm = matchMedia('(prefers-reduced-motion: reduce)'), picked = -1, waiting = false, bar = where.closest('.bar');
+    function jump(el, focus) { el.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); focus.focus({ preventScroll: true }); }
+    function menu(on) { list.hidden = !on; where.setAttribute('aria-expanded', on); }
+    var ticks = parts.map(function (s, i) {
+      var li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span'), h = s.querySelector('h2');
+      b.type = 'button'; b.textContent = h.textContent;
+      t.className = 'tick'; t.textContent = '✓'; t.setAttribute('role', 'img'); t.setAttribute('aria-label', 'complete'); t.hidden = true;
+      b.onclick = function () { picked = i; menu(false); spy(); jump(s, h); };
+      b.append(t); li.append(b); list.append(li); return t;
+    });
+    where.onclick = function () { menu(list.hidden); if (!list.hidden) (list.querySelector('[aria-current]') || list.querySelector('button')).focus({ preventScroll: true }); };
+    document.addEventListener('click', function (e) { if (!list.hidden && !bar.contains(e.target)) menu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !list.hidden) { menu(false); where.focus(); } });
+    list.addEventListener('focusout', function (e) { if (e.relatedTarget && !bar.contains(e.relatedTarget)) menu(false); });
+    document.getElementById('begin').onclick = function () {
+      // Shown only to someone who returns: it goes to the first section that still needs an answer.
+      var next = form.classList.contains('locked') ? parts[0] : parts.filter(function (s, i) { return ticks[i].hidden; })[0] || parts[parts.length - 1];
+      jump(next, next.querySelector('h2'));
+    };
+    // The reading line is a third of the way down. Near the end of the page it slides to the bottom, so the short last sections each get their turn.
+    function spy() {
+      var on = !form.hidden && !form.classList.contains('locked') && parts[0].getBoundingClientRect().top < innerHeight * .5;
+      where.classList.toggle('on', on); if (!on && !list.hidden) menu(false);
+      var now = 0, left = document.documentElement.scrollHeight - innerHeight - scrollY, read = innerHeight * .35 + Math.max(0, innerHeight * .65 - left);
+      parts.forEach(function (s, i) { if (s.getBoundingClientRect().top <= read) now = i; });
+      if (picked >= 0) now = picked;
+      $$('button', list).forEach(function (b, i) { if (i === now) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      where.children[0].textContent = parts[now].querySelector('h2').textContent;
+      where.children[1].textContent = (now + 1) + ' of ' + parts.length;
+      line.style.transform = 'scaleX(' + (on ? (now + 1) / parts.length : 0) + ')';
+    }
+    function onScroll() { if (!waiting) { waiting = true; requestAnimationFrame(function () { waiting = false; spy(); }); } }
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+    ['wheel', 'touchmove', 'keydown'].forEach(function (e) { addEventListener(e, function () { picked = -1; }, { passive: true }); });
+    function progress() {
+      parts.forEach(function (s, i) { var ok = !problems(s).length; ticks[i].hidden = !ok; s.querySelector('h2').classList.toggle('ok', ok); });
+      spy();
+    }
+    progress();
+    return progress;
+  }
+  // After sending, only the thank-you is left.
+  function finish() {
+    document.getElementById('open').hidden = document.getElementById('start').hidden = true;
+    document.getElementById('where').hidden = document.getElementById('lineOn').hidden = document.getElementById('parts').hidden = true;
+    scrollTo(0, 0);
+  }
+
   // Late applications are accepted, so a reference date that has passed is replaced.
   $$('[data-until]').forEach(function (el) {
     if (Date.now() >= Date.parse(el.dataset.until)) el.textContent = 'as soon as possible';
@@ -100,5 +184,5 @@ var DGIForm = (function () {
       }
     }
   }
-  return { call: call, $$: $$, value: value, words: words, rules: rules, validate: validate, showErrors: showErrors, mark: mark, counters: counters };
+  return { call: call, $$: $$, value: value, words: words, rules: rules, validate: validate, showErrors: showErrors, mark: mark, counters: counters, sections: sections, gate: gate, finish: finish };
 })();

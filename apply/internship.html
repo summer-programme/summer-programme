@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship application | Summer Programme 2027, Druk Gyalpo’s Institute</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Internship application | Summer Programme 2027, Druk Gyalpo’s Institute">
+<meta property="og:description" content="Apply to join the 2027 Summer Programme at the Druk Gyalpo’s Institute in Paro, Bhutan, as an intern. Lead sessions of your own and discover Bhutan alongside students from around the world.">
+<meta property="og:url" content="https://summerprogramme.dgi.edu.bt/apply/internship">
+<meta property="og:image" content="https://summerprogramme.dgi.edu.bt/assets/share-valley-name.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon-96.png?v=6">
+<link rel="apple-touch-icon" href="img/icon-192.png?v=6">
+<meta name="description" content="Apply to join the 2027 Summer Programme at the Druk Gyalpo’s Institute in Paro, Bhutan, as an intern. Lead sessions of your own and discover Bhutan alongside students from around the world.">
+<meta name="theme-color" content="#FAFAFC">
+<link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+<div class="draft" data-draft><span>Draft for DGI review. Nothing you enter is sent anywhere.</span></div>
+<noscript><p style="padding:24px">This application needs JavaScript. Please turn it on, or write to summerprogramme@academy.bt.</p></noscript>
+<nav class="strip" aria-label="Summer Programme website">
+  <div class="wrap"><a href="../" target="_blank" rel="noopener">Summer Programme</a><a href="../admissions" target="_blank" rel="noopener">Admissions</a><a href="../faq" target="_blank" rel="noopener">Questions</a><a href="../contact" target="_blank" rel="noopener">Contact</a></div>
+</nav>
+<header class="bar">
+  <div class="wrap in"><a class="brand" href="../" target="_blank" rel="noopener" aria-label="Druk Gyalpo’s Institute Summer Programme website (opens in a new tab)"><img src="img/dgi-black.png" width="1000" height="350" alt=""><span>Summer Programme</span></a><button class="where" id="where" type="button" aria-expanded="false" aria-controls="parts"><b></b><span></span></button></div><i class="line-on" id="lineOn" aria-hidden="true"></i><ol class="parts" id="parts" hidden></ol>
+</header>
+
+<div class="open" id="open">
+  <picture><source media="(max-width: 734px)" srcset="img/intern-dawn-m.jpg"><img src="img/intern-dawn.jpg" width="2000" height="1125" alt="Dawn above a sea of cloud, with the Druk Gyalpo’s Institute among the pines"></picture>
+  <div class="wrap">
+    <h1 id="formTitle" tabindex="-1">Internship application</h1>
+    <p>Druk Gyalpo’s Institute Summer Programme</p>
+  </div>
+</div>
+
+<main class="sheet" id="sheet"><div class="wrap">
+  <div class="start" id="start">
+    <button class="btn" type="button" id="begin" hidden>Continue application</button>
+  </div>
+  <form id="form" class="step" novalidate>
+
+    <section class="part gate">
+      <header><h2 tabindex="-1">Eligibility</h2><p class="note">Please complete this section first. The rest of the application opens once your eligibility is confirmed.</p></header>
+      <fieldset class="field" data-required="State whether you will be 18 or older on 4 July 2027" data-rule="yes">
+        <legend>Will you be 18 years of age or older on 4 July 2027?</legend>
+        <div class="choices pair">
+          <label><input type="radio" name="adult" value="Yes">Yes</label>
+          <label><input type="radio" name="adult" value="No">No</label>
+        </div>
+      </fieldset>
+      <fieldset class="field" data-required="State whether you are willing to lead a session" data-rule="yes">
+        <legend>Are you willing to lead at least one session for students?</legend>
+        <p class="hint">Each intern leads at least one session on a subject of their choice.</p>
+        <div class="choices pair">
+          <label><input type="radio" name="lead" value="Yes">Yes</label>
+          <label><input type="radio" name="lead" value="No">No</label>
+        </div>
+      </fieldset>
+      <div class="verdict" id="verdict" role="status"></div>
+    </section>
+
+    <section class="part">
+      <header><h2 tabindex="-1">Personal information</h2><p class="note">All fields are required unless marked optional.</p></header>
+      <div class="field" data-required="Enter your full name">
+        <label for="fullName">Full name</label>
+        <input type="text" id="fullName" name="fullName" autocomplete="name" maxlength="150">
+      </div>
+      <div class="two">
+        <div class="field" data-required="Enter your email address" data-rule="email">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email" spellcheck="false" maxlength="150">
+        </div>
+        <div class="field" data-required="Enter your phone number" data-rule="phone">
+          <label for="phone">Phone number</label>
+          <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="Include country code, e.g. +975">
+        </div>
+      </div>
+      <div class="two">
+        <div class="field" data-required="Enter your country of citizenship">
+          <label for="citizenship">Country of citizenship</label>
+          <input type="text" id="citizenship" name="citizenship" autocomplete="country-name" maxlength="100">
+        </div>
+        <div class="field" data-required="Enter your current field of study or occupation">
+          <label for="current">Current field of study or occupation</label>
+          <input type="text" id="current" name="current" placeholder="e.g. Second-year biology student" maxlength="200">
+        </div>
+      </div>
+      <div class="field" data-required="Explain your reasons for applying" data-rule="words" data-min="20" data-max="150">
+        <label for="why">Please explain your reasons for applying for this internship.</label>
+        <p class="hint">20 to 150 words</p>
+        <textarea id="why" name="why" style="min-height:130px"></textarea>
+        <p class="words" data-words="why"></p>
+      </div>
+    </section>
+
+    <section class="part">
+      <header><h2 tabindex="-1">Proposed session</h2></header>
+      <p class="note">Please outline one session you would like to lead. Interns are welcome to lead more than one, and an initial idea is sufficient at this stage.</p>
+      <div class="field" data-required="Enter the subject of your session">
+        <label for="subject">Subject or area of interest</label>
+        <input type="text" id="subject" name="subject" placeholder="e.g. Astronomy, songwriting, football" maxlength="200">
+      </div>
+      <div class="field" data-required="Describe your proposed session" data-rule="words" data-min="30" data-max="250">
+        <label for="idea">Please describe the session you would lead for students aged 14 to 18, including its main activities and what you hope students would gain from it.</label>
+        <p class="hint">30 to 250 words</p>
+        <textarea id="idea" name="idea"></textarea>
+        <p class="words" data-words="idea"></p>
+      </div>
+      <div class="field">
+        <label for="link">Link to your work or professional profile <span class="opt">(optional)</span></label>
+        <input type="text" id="link" name="link" inputmode="url" autocomplete="url" spellcheck="false" maxlength="300">
+      </div>
+    </section>
+
+    <section class="part">
+      <header><h2 tabindex="-1">Mentoring and availability</h2></header>
+      <fieldset class="field" data-required="State your preference on co-mentoring">
+        <legend>Would you be interested in co-mentoring a small group alongside an experienced mentor?</legend>
+        <p class="hint">Previous mentoring experience is not required.</p>
+        <div class="choices">
+          <label><input type="radio" name="mentor" value="Yes">Yes</label>
+          <label><input type="radio" name="mentor" value="Would like to know more">I would like further information</label>
+          <label><input type="radio" name="mentor" value="Prefers sessions only">I would prefer to lead sessions only</label>
+        </div>
+      </fieldset>
+      <fieldset class="field" data-required="State your availability for the programme">
+        <legend>Are you available for the full programme, from 4 to 20 July 2027?</legend>
+        <div class="choices">
+          <label><input type="radio" name="dates" value="Yes">Yes</label>
+          <label><input type="radio" name="dates" value="Part of it">For part of the programme</label>
+          <label><input type="radio" name="dates" value="Not sure yet">Not yet confirmed</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="part">
+      <header><h2 tabindex="-1">Declaration</h2><p class="note">Please read the following statements carefully before submitting your application.</p></header>
+      <p class="note" id="privacyText">The information you submit is stored securely by the Druk Gyalpo’s Institute, can be accessed only by authorised staff, and is used only to assess and administer your application.</p>
+      <ul class="terms" id="terms">
+        <li>I will be 18 years of age or older on 4 July 2027.</li>
+        <li>I understand that the internship is unpaid, and that I am responsible for arranging and paying for any travel to and from Bhutan.</li>
+        <li>The information provided in this application is true, complete and accurate to the best of my knowledge.</li>
+        <li>I consent to the use of this information as described above.</li>
+      </ul>
+      <div class="field" data-required="Agree to the declaration">
+        <label class="agree"><input type="checkbox" name="declare" value="Yes" aria-describedby="privacyText terms"><span>I have read and understood this declaration, and I agree to it.</span></label>
+      </div>
+      <div class="sr" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div data-errors></div>
+      <p class="final">Please review your application carefully. Changes cannot be made after submission.</p>
+      <div class="nav"><button class="btn" type="submit">Submit application</button></div>
+    </section>
+    <p class="saved"><span id="saved">Your progress is saved automatically in this browser until you submit.</span> Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a></p>
+  </form>
+
+  <section class="step" id="closed" hidden>
+    <h1 tabindex="-1">Internship applications are closed</h1>
+    <p class="lede">Applications for the 2027 internships closed on 1 June 2027. Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a></p>
+    <div class="after"><a class="btn line" href="../">Return to the Summer Programme</a></div>
+  </section>
+
+  <section class="step" id="done" hidden>
+    <h1 tabindex="-1">Thank you for your application</h1>
+    <p class="lede" data-draft><span class="flag">This is a draft, so nothing was sent.</span></p>
+    <ol class="next">
+      <li><b>Confirmation</b>A confirmation email will be sent to <span id="doneEmail"></span>. If it does not arrive, please check your spam folder.</li>
+      <li><b>Review</b>The programme team will review every application and reply by email.</li>
+      <li><b>Enquiries</b>Please contact <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a>.</li>
+    </ol>
+    <div class="after"><a class="btn line" href="../">Return to the Summer Programme</a></div>
+  </section>
+</div></main>
+<footer class="foot">
+  <div class="wrap"><a href="https://dgi.edu.bt" target="_blank" rel="noopener"><img src="img/dgi-white.png" alt="Druk Gyalpo’s Institute website (opens in a new tab)"></a>
+  <p>Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a><br>Druk Gyalpo’s Institute, Pangbisa, Paro&nbsp;12001, Bhutan</p></div>
+</footer>
+<script src="config.js?v=2"></script>
+<script src="form.js?v=7"></script>
+<script>
+/* Internship application: saves on the device, checks, then sends to google/Interns.gs. */
+(function () {
+  'use strict';
+  var F = DGIForm, form = document.getElementById('form'), button = form.querySelector('[type=submit]'), KEY = 'dgi-sp-2027-intern', sent = null;
+  var NAMES = ['adult', 'lead', 'fullName', 'email', 'phone', 'citizenship', 'current', 'why', 'subject', 'idea', 'link', 'mentor', 'dates', 'declare', 'website'];
+  var CLOSES = new Date('2027-06-02T00:00:00+06:00');   // the end of 1 June 2027, Bhutan Time
+  function closed() {
+    if (new Date() < CLOSES) return false;
+    form.hidden = true; F.finish(); document.getElementById('closed').hidden = false;
+    return true;
+  }
+  // The rest of the form opens once both answers are yes.
+  var gate = F.gate(form, function () {
+    var why = [], more = '';
+    if (F.value('adult') === 'No') { why.push('Interns must be 18 years of age or older on 4 July 2027.'); more = 'Applicants aged 14 to 18 may be eligible to attend as students. Please see the <a href="./">student application</a>.'; }
+    if (F.value('lead') === 'No') why.push('Each intern is required to lead at least one session during the programme.');
+    return { done: !!F.value('adult') && !!F.value('lead'), why: why, more: more };
+  });
+  var progress = F.sections(form, function (part) { return F.validate(part); });
+  closed();
+  function answers() { var a = {}; NAMES.forEach(function (n) { a[n] = F.value(n); }); return a; }
+  if (!DGI_CONFIG.draft) F.$$('[data-draft]').forEach(function (e) { e.remove(); });
+
+  try {
+    var old = JSON.parse(localStorage.getItem(KEY) || '{}');
+    Object.keys(old).forEach(function (n) {
+      if (n === 'declare' || n === 'website') return;   // agreed afresh each time
+      F.$$('[name="' + n + '"]').forEach(function (e) { if (e.type === 'radio') e.checked = e.value === old[n]; else e.value = old[n]; });
+    });
+    F.counters(); gate.open(!!old.fullName); progress();
+    if (old.fullName) document.getElementById('begin').hidden = false;
+  } catch (e) { /* storage is blocked: the form still works */ }
+  form.addEventListener('input', function () {
+    gate.draw(); progress();
+    try { localStorage.setItem(KEY, JSON.stringify(answers())); }
+    catch (e) { document.getElementById('saved').textContent = 'Your answers cannot be saved in this browser. Please complete the form in one session.'; }
+  });
+
+  // The same key is sent again if the connection drops, so one application is never stored twice.
+  function key(a) {
+    var print = JSON.stringify(a);
+    if (!sent || sent.print !== print) sent = { print: print, key: Array.from(crypto.getRandomValues(new Uint8Array(24)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('') };
+    return sent.key;
+  }
+  form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault(); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (button.disabled || closed()) return;
+    var bad = F.validate(form, true); F.showErrors(form, bad);
+    if (bad.length) return;
+    var a = answers();
+    button.disabled = true; button.textContent = 'Submitting…';
+    (DGI_CONFIG.draft ? Promise.resolve() : F.call({ action: 'intern', key: key(a), answers: a })).then(function () {
+      try { localStorage.removeItem(KEY); } catch (x) { /* nothing was stored */ }
+      document.getElementById('doneEmail').textContent = a.email;
+      var d = document.getElementById('done');
+      form.hidden = true; F.finish(); d.hidden = false; d.querySelector('h1').focus({ preventScroll: true });
+    }).catch(function (err) {
+      button.disabled = false; button.textContent = 'Submit application';
+      F.showErrors(form, [{ message: err.shown ? err.message : 'Your application could not be sent. Please check your connection and submit again.', target: button }]);
+    });
+  });
+})();
+</script>
+</body>
+</html>

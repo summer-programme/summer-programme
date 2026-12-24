@@ -4,93 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Apply | DGI Summer Programme 2027</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Apply | DGI Summer Programme 2027">
+<meta property="og:description" content="Application for the DGI Summer Programme 2027, 4–20 July, Paro, Bhutan. Ages 14–18. Apply by 15 May 2027 for first consideration.">
+<meta property="og:url" content="https://summerprogramme.dgi.edu.bt/apply/">
+<meta property="og:image" content="https://summerprogramme.dgi.edu.bt/assets/share-valley-name.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon-96.png?v=6">
+<link rel="apple-touch-icon" href="img/icon-192.png?v=6">
 <meta name="description" content="Application for the DGI Summer Programme 2027, 4–20 July, Paro, Bhutan. Ages 14–18. Apply by 15 May 2027 for first consideration.">
 <meta name="robots" content="noindex"><!-- draft: remove when the page goes live -->
-<meta name="theme-color" content="#0D0B0A">
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#FAFAFC">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="draft" data-draft><span>Draft for DGI review. Nothing you enter is sent anywhere.</span><button type="button" id="sample">Fill with sample answers</button></div>
 <noscript><p style="padding:24px">This application needs JavaScript. Please turn it on, or write to summerprogramme@academy.bt.</p></noscript>
 
-<!-- OPENING PAGE -->
-<main class="start" data-screen="start">
-  <div class="side">
-    <img class="photo" src="img/hero-1200.jpg" srcset="img/hero-1200.jpg 1200w, img/hero-2000.jpg 2000w" sizes="100vw" alt="Students walking towards a dzong in Bhutan, with forested mountains behind">
-    <a class="logo" href="https://dgi.edu.bt" target="_blank" rel="noopener"><img src="img/dgi-white.png" alt="Druk Gyalpo’s Institute website (opens in a new tab)"></a>
+<nav class="strip" aria-label="Summer Programme website">
+  <div class="wrap"><a href="../" target="_blank" rel="noopener">Summer Programme</a><a href="../admissions" target="_blank" rel="noopener">Admissions</a><a href="../faq" target="_blank" rel="noopener">Questions</a><a href="../contact" target="_blank" rel="noopener">Contact</a></div>
+</nav>
+<header class="bar">
+  <div class="wrap in"><a class="brand" href="../" target="_blank" rel="noopener" aria-label="Druk Gyalpo’s Institute Summer Programme website (opens in a new tab)"><img src="img/dgi-black.png" width="1000" height="350" alt=""><span>Summer Programme</span></a><button class="where" id="where" type="button" aria-expanded="false" aria-controls="parts"><b></b><span></span></button></div><i class="line-on" id="lineOn" aria-hidden="true"></i><ol class="parts" id="parts" hidden></ol>
+</header>
+
+<div class="open whole" id="open">
+  <picture><img src="img/hero-1200.jpg" srcset="img/hero-1200.jpg 1200w, img/hero-2000.jpg 2000w" sizes="100vw" width="2000" height="1315" alt="Students walking towards a dzong in Bhutan, with forested mountains behind" style="--at:50% 34%"></picture>
+  <div class="wrap">
+    <h1 id="formTitle" tabindex="-1">Student application</h1>
+    <p>Druk Gyalpo’s Institute Summer Programme</p>
   </div>
-  <div class="main">
-    <h1 class="sr" tabindex="-1">Apply to the 2027 DGI Summer Programme</h1>
-    <dl class="facts">
-      <div><dt>Programme title:</dt><dd><b>2027 Druk Gyalpo’s Institute (DGI) Summer Programme</b></dd></div>
-      <div><dt>Dates:</dt><dd>4–20 July 2027</dd></div>
-      <div><dt>Location:</dt><dd>Druk Gyalpo’s Institute, Pangbisa, Paro 12001, Bhutan</dd></div>
-      <div><dt>Ages:</dt><dd>14–18</dd></div>
-      <div><dt>Apply by:</dt><dd><b>15&nbsp;May&nbsp;2027, 11:59&nbsp;pm Bhutan&nbsp;Time</b>. Applications received by this date will receive first consideration. Late applications may be considered until all positions are filled.</dd></div>
-    </dl>
-    <button class="btn" type="button" id="begin">Apply</button>
+</div>
 
-    <h2>Description</h2>
-    <p>The DGI Summer Programme brings together students and teachers from Bhutan and around the world to live and learn side by side. From working on local farms to exploring questions schools rarely ask, they discover new ways to think about the future. Guided by the Bhutan Baccalaureate, each learner follows their own path to grow as a whole person.</p>
-
-    <h2>Application materials required</h2>
-    <ul>
-      <li>Statement of interest (up to 250 words)</li>
-      <li>Video introduction (up to 2 minutes)</li>
-      <li>One reference, submitted online by the referee <span data-until="2027-05-16T00:00:00+06:00">by 20 May 2027</span></li>
-    </ul>
-
-    <h2>Notification</h2>
-    <p>Applicants will be notified of the outcome <span data-until="2027-05-16T00:00:00+06:00">by 1 June 2027</span>.</p>
-
-    <h2>Further information</h2>
-    <!-- Replace this address with the landing page once it is online -->
-    <p><a href="https://dgi.edu.bt" target="_blank" rel="noopener">dgi.edu.bt</a><br><a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a></p>
+<main class="sheet" id="sheet"><div class="wrap">
+  <div class="start" id="start">
+    <button class="btn" type="button" id="begin" hidden>Continue application</button>
   </div>
-</main>
-
-<!-- FORM -->
-<div data-screen="form" hidden>
-  <header class="top">
-    <div class="in"><a class="logo" href="https://dgi.edu.bt" target="_blank" rel="noopener"><img src="img/dgi-white.png" alt="Druk Gyalpo’s Institute website (opens in a new tab)"></a></div>
-  </header>
-  <div class="layout">
-    <nav class="rail" aria-label="Sections of the application">
-      <ol id="rail"></ol>
-      <p id="applyBy"><b>Apply by</b>15 May 2027</p>
-      <p><b>Enquiries</b><a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a></p>
-    </nav>
-
-    <main>
-      <div class="where" id="where" aria-hidden="true"><b></b><span></span><i></i></div>
       <form id="form" class="step" novalidate>
-        <h1 tabindex="-1">Application form</h1>
-        <p class="lede">All fields are required unless marked optional.</p>
+
+        <section class="part gate" data-part="eligibility">
+          <header><h2 tabindex="-1">Eligibility</h2><p class="note">Please complete this section first. The rest of the application opens once your eligibility is confirmed.</p></header>
+          <fieldset class="field" id="dob" data-rule="dob">
+            <legend>Date of birth</legend>
+            <div class="dob">
+              <select id="dobDay" name="dobDay" aria-label="Day" autocomplete="bday-day"><option value="">Day</option></select>
+              <select id="dobMonth" name="dobMonth" aria-label="Month" autocomplete="bday-month"><option value="">Month</option></select>
+              <select id="dobYear" name="dobYear" aria-label="Year" autocomplete="bday-year"><option value="">Year</option></select>
+            </div>
+          </fieldset>
+          <div class="field" data-required="Select your grade level" data-rule="grade">
+            <label for="grade">Grade level in July 2027</label>
+            <p class="hint">If your school uses a different system, select the nearest equivalent. If you will be between academic years, select the grade you will have most recently completed.</p>
+            <select id="grade" name="grade"><option value="">Select</option><option>Below Grade 9</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>Completed secondary school</option></select>
+          </div>
+          <fieldset class="field" data-required="State whether you are able to attend the full programme" data-rule="attend">
+            <legend>Are you able to attend the full programme, from 4 to 20 July 2027?</legend>
+            <div class="choices pair">
+              <label><input type="radio" name="attend" value="Yes">Yes</label>
+              <label><input type="radio" name="attend" value="No">No</label>
+            </div>
+          </fieldset>
+          <div class="verdict" id="verdict" role="status"></div>
+        </section>
 
         <section class="part" data-part="personal">
-          <h2 tabindex="-1">Personal information</h2>
+          <header><h2 tabindex="-1">Personal information</h2><p class="note">All fields are required unless marked optional.</p></header>
           <div class="field" data-required="Enter your full name">
             <label for="fullName">Full name</label>
-            <p class="hint">As shown in your passport or identity card</p>
+            <p class="hint">As it appears in your passport or national identity card</p>
             <input type="text" id="fullName" name="fullName" autocomplete="name">
           </div>
           <div class="two">
-            <fieldset class="field" id="dob" data-rule="dob">
-              <legend>Date of birth</legend>
-              <div class="dob">
-                <select id="dobDay" name="dobDay" aria-label="Day" autocomplete="bday-day"><option value="">Day</option></select>
-                <select id="dobMonth" name="dobMonth" aria-label="Month" autocomplete="bday-month"><option value="">Month</option></select>
-                <select id="dobYear" name="dobYear" aria-label="Year" autocomplete="bday-year"><option value="">Year</option></select>
-              </div>
-            </fieldset>
             <div class="field" data-required="Select your gender">
               <label for="gender">Gender</label>
-              <select id="gender" name="gender"><option value="">Select</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select>
+              <select id="gender" name="gender"><option value="">Select</option><option>Male</option><option>Female</option></select>
             </div>
-          </div>
-          <div class="field" data-required="Select your country of citizenship">
-            <label for="citizenship">Country of citizenship</label>
-            <select id="citizenship" name="citizenship" data-countries><option value="">Select</option></select>
+            <div class="field" data-required="Select your country of citizenship">
+              <label for="citizenship">Country of citizenship</label>
+              <select id="citizenship" name="citizenship" data-countries><option value="">Select</option></select>
+            </div>
           </div>
           <div class="two">
             <div class="field" data-required="Enter your email address" data-rule="email">
@@ -105,7 +99,7 @@
         </section>
 
         <section class="part" data-part="academic">
-          <h2 tabindex="-1">Academic background</h2>
+          <header><h2 tabindex="-1">Academic background</h2></header>
           <div class="field" data-required="Enter the name of your school">
             <label for="school">Name of current school</label>
             <input type="text" id="school" name="school">
@@ -120,15 +114,9 @@
               <select id="schoolCountry" name="schoolCountry" data-countries><option value="">Select</option></select>
             </div>
           </div>
-          <div class="two">
-            <div class="field" data-required="Enter your current grade or year">
-              <label for="grade">Current grade or year</label>
-              <input type="text" id="grade" name="grade" placeholder="e.g. Grade 10">
-            </div>
-            <div class="field" data-required="Enter the language of instruction at your school">
-              <label for="language">Language of instruction</label>
-              <input type="text" id="language" name="language" placeholder="e.g. English">
-            </div>
+          <div class="field" data-required="Enter the language of instruction at your school">
+            <label for="language">Language of instruction</label>
+            <input type="text" id="language" name="language" placeholder="e.g. English">
           </div>
           <div class="field">
             <label for="curriculum">Curriculum or examination board <span class="opt">(optional)</span></label>
@@ -137,8 +125,7 @@
         </section>
 
         <section class="part" data-part="guardian">
-          <h2 tabindex="-1">Parent or guardian</h2>
-          <p class="note" data-minor>Applicants under the age of 18 must complete this section with a parent or guardian.</p>
+          <header><h2 tabindex="-1">Parent or guardian</h2><p class="note" data-minor>Applicants under the age of 18 must complete this section with a parent or guardian.</p></header>
           <div class="two">
             <div class="field" data-required="Enter your parent or guardian’s full name">
               <label for="guardianName">Full name</label>
@@ -166,27 +153,27 @@
         </section>
 
         <section class="part" data-part="statement">
-          <h2 tabindex="-1">Statement of interest</h2>
-          <p class="note">Your statement must be entirely your own work and must not be generated by artificial intelligence (AI) tools. We place greater value on thoughtful, original ideas than on fluency in English.</p>
+          <header><h2 tabindex="-1">Statement of interest</h2></header>
+          <p class="note">Your statement must be entirely your own work. The use of artificial intelligence (AI) tools to generate any part of it is not permitted. Originality and depth of thought carry greater weight than fluency in English.</p>
           <div class="field" data-required="Complete your statement of interest" data-rule="words" data-min="50" data-max="250">
-            <label class="q" for="why">Why would you like to join the DGI Summer Programme?</label>
-            <p class="hint">50 to 250 words. Please include specific examples.</p>
+            <label class="q" for="why">Please explain your reasons for applying to the DGI Summer Programme.</label>
+            <p class="hint">50 to 250 words. Please support your statement with specific examples.</p>
             <textarea id="why" name="why"></textarea>
             <p class="words" data-words="why"></p>
           </div>
         </section>
 
         <section class="part" data-part="video">
-          <h2 tabindex="-1">Video introduction</h2>
-          <p class="note">Please submit one video of no more than two minutes that answers all three questions below. We suggest approximately 40 seconds for each question.</p>
+          <header><h2 tabindex="-1">Video introduction</h2></header>
+          <p class="note">Please submit one video of no more than two minutes that addresses all three questions below. We recommend approximately 40 seconds for each question.</p>
           <ol class="qs" id="questions">
-            <li>What do you most enjoy learning about or doing, and why?</li>
-            <li>Tell us about something you have made, done or explored because of this interest. What was the most difficult part?</li>
-            <li>What is one of your strengths, and what is one thing you would like to improve?</li>
+            <li>Which subject or activity interests you most, and why?</li>
+            <li>Describe a project or experience that has grown out of this interest. What did you find most challenging?</li>
+            <li>What do you consider to be one of your strengths, and in which area would you most like to improve?</li>
           </ol>
           <div class="clip" id="clip">
             <div id="clipEmpty">
-              <p>A phone or laptop camera is sufficient. Please speak naturally rather than reading from a script, and do not edit the recording.</p>
+              <p>A recording made on a phone or laptop is sufficient. Please speak naturally rather than reading from a script, and submit the recording unedited.</p>
               <div class="acts">
                 <button class="btn small" type="button" id="record">Record video</button>
                 <button class="btn small line" type="button" id="upload">Upload video</button>
@@ -199,11 +186,11 @@
             <input type="file" id="file" accept="video/*" hidden>
             <p class="err" id="clipErr" hidden></p>
           </div>
-          <p class="hint" style="margin-top:12px">If you are unable to submit a video, please contact <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a>.</p>
+          <p class="hint">If you are unable to submit a video, please contact <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a>.</p>
         </section>
 
         <section class="part" data-part="reference">
-          <h2 tabindex="-1">Reference</h2>
+          <header><h2 tabindex="-1">Reference</h2></header>
           <p class="note">Please nominate one referee who has taught or worked with you, such as a teacher, employer, research supervisor or mentor. Your referee must not be a family member or relative. Please obtain their agreement before submitting your application.</p>
           <p class="note">Once your application has been submitted, we will email your referee a short reference form, to be completed <span data-until="2027-05-16T00:00:00+06:00">by 20 May 2027</span>. References are confidential and will not be shared with applicants.</p>
           <div class="two">
@@ -229,24 +216,23 @@
         </section>
 
         <section class="part" data-part="communications">
-          <h2 tabindex="-1">Communications</h2>
-          <div class="field" data-required="Select how you first heard about the programme">
-            <label for="heard">How did you first hear about the programme?</label>
+          <header><h2 tabindex="-1">Additional information</h2></header>
+          <div class="field" data-required="Select how you first learned about the programme">
+            <label for="heard">How did you first learn about the programme?</label>
             <select id="heard" name="heard"><option value="">Select</option><option>School or teacher</option><option>Past participant</option><option>Family or friend</option><option>Flyer</option><option>DGI website</option><option>Social media</option><option>SD Edu Pte. Ltd.</option><option>Other</option></select>
           </div>
         </section>
 
         <section class="part" data-part="privacy">
-          <h2 tabindex="-1">Privacy notice</h2>
-          <p class="note" id="privacyText">All information submitted by you and your referee is stored securely by Druk Gyalpo’s Institute (DGI) and can be accessed only by the selection committee and authorised staff. It is used only to assess and administer applications. DGI is committed to protecting the confidentiality and security of your personal information.</p>
+          <header><h2 tabindex="-1">Privacy notice</h2></header>
+          <p class="note" id="privacyText">All information submitted by you and your referee is stored securely by the Druk Gyalpo’s Institute (DGI) and can be accessed only by the selection committee and authorised staff. It is used only to assess and administer applications. DGI is committed to protecting the confidentiality and security of your personal information.</p>
           <div class="field" data-required="Confirm that you have read the privacy notice">
             <label class="agree"><input type="checkbox" name="privacy" id="privacy" value="Yes" aria-describedby="privacyText"><span>I have read and understood this privacy notice.</span></label>
           </div>
         </section>
 
         <section class="part" data-part="declaration">
-          <h2 tabindex="-1">Applicant declaration</h2>
-          <p class="note">Please read the following statements carefully before submitting your application.</p>
+          <header><h2 tabindex="-1">Applicant declaration</h2><p class="note">Please read the following statements carefully before submitting your application.</p></header>
           <ul class="terms" id="terms">
             <li>The information provided in this application is true, complete and accurate to the best of my knowledge.</li>
             <li>My statement of interest and video introduction are my own original work.</li>
@@ -268,7 +254,7 @@
       <!-- DONE -->
       <section class="step" id="done" hidden>
         <h1 tabindex="-1">Thank you for your application</h1>
-        <p class="lede" data-draft><span style="background:#FFE58A;color:#2B2100;padding:1px 5px">This is a draft, so nothing was sent.</span></p>
+        <p class="lede" data-draft><span class="flag">This is a draft, so nothing was sent.</span></p>
         <ol class="next">
           <li><b>Confirmation</b>A confirmation email will be sent to you and to your parent or guardian.</li>
           <li><b>Reference</b>We will email <span id="doneRef"></span> a link to the reference form, to be completed <span data-until="2027-05-16T00:00:00+06:00">by 20 May 2027</span>. Please ask them to check their spam folder if it does not arrive.</li>
@@ -278,9 +264,11 @@
         <div class="after"><button class="btn line" type="button" id="print">Print or save a copy</button></div>
         <div id="doneSummary"></div>
       </section>
-    </main>
-  </div>
-</div>
+</div></main>
+<footer class="foot">
+  <div class="wrap"><a href="https://dgi.edu.bt" target="_blank" rel="noopener"><img src="img/dgi-white.png" alt="Druk Gyalpo’s Institute website (opens in a new tab)"></a>
+  <p>Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a><br>Druk Gyalpo’s Institute, Pangbisa, Paro&nbsp;12001, Bhutan</p></div>
+</footer>
 
 <!-- RECORDER -->
 <dialog class="cam" id="cam" aria-label="Record your video">
@@ -302,7 +290,7 @@
 </dialog>
 
 <script src="config.js?v=2"></script>
-<script src="form.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="form.js?v=7"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

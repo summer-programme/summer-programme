@@ -12,7 +12,7 @@
   // ---------------------------------------------------------------- menus
   var wide = window.matchMedia('(min-width: 981px)');
   var dds = $$('.dd'), head = $('.site-head');
-  var sheet = $('.dd-bg');
+  var sheet = $('.dd-bg'), closeSearch = null;
   // the shared sheet takes the height of the open group's panel, or folds away
   var sync = function () {
     if (!head) return;
@@ -28,15 +28,25 @@
     });
     sync();
   };
+  // on a wide screen each group's links start exactly under the word that opened them
+  var under = function (d, b) {
+    var ul = $('.dd-panel ul', d); ul.style.marginLeft = ''; if (!wide.matches) return;
+    var box = ul.getBoundingClientRect(), far = Math.max.apply(null, $$('a', ul).map(function (a) { return a.offsetWidth; }));
+    ul.style.marginLeft = Math.max(0, Math.min(b.getBoundingClientRect().left + parseFloat(getComputedStyle(b).paddingLeft) - box.left, box.width - far)) + 'px';
+  };
+  window.addEventListener('resize', function () {
+    dds.forEach(function (d) { if (d.classList.contains('dd-apply')) return; if (d.classList.contains('open')) under(d, $('.dd-btn', d)); else $('.dd-panel ul', d).style.marginLeft = ''; });
+  });
   dds.forEach(function (d) {
-    var b = $('.dd-btn', d), t = null;
+    var b = $('.dd-btn', d), t = null, apply = d.classList.contains('dd-apply');
     var set = function (open) {
-      if (open) closeAll(d);
-      d.classList.toggle('open', open);
+      if (open) { closeAll(d); if (apply) { setMenu(false); if (closeSearch) closeSearch(); } }
+      d.classList.toggle('open', open); if (open && !apply) under(d, b);
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
       sync();
     };
-    b.addEventListener('click', function () { set(!d.classList.contains('open')); });
+    // pointing at Apply has already opened it, so a click there must not shut it again
+    b.addEventListener('click', function (e) { set(apply && wide.matches && e.detail ? true : !d.classList.contains('open')); });
     d.addEventListener('mouseenter', function () { if (wide.matches) { clearTimeout(t); t = setTimeout(function () { set(true); }, 80); } });
     d.addEventListener('mouseleave', function () { if (wide.matches) { clearTimeout(t); t = setTimeout(function () { set(false); }, 220); } });
     d.addEventListener('focusout', function (e) { if (wide.matches && !d.contains(e.relatedTarget)) set(false); });
@@ -49,7 +59,7 @@
     nav.classList.toggle('open', open);
     document.body.classList.toggle('menu-open', open);
   };
-  if (mbtn) mbtn.addEventListener('click', function () { setMenu(mbtn.getAttribute('aria-expanded') !== 'true'); });
+  if (mbtn) mbtn.addEventListener('click', function () { var open = mbtn.getAttribute('aria-expanded') !== 'true'; if (open) closeAll(); setMenu(open); });
   wide.addEventListener && wide.addEventListener('change', function () { setMenu(false); closeAll(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
@@ -57,7 +67,7 @@
     if (open) { closeAll(); $('.dd-btn', open).focus(); }
     if (mbtn && mbtn.getAttribute('aria-expanded') === 'true') { setMenu(false); mbtn.focus(); }
   });
-  document.addEventListener('click', function (e) { if (wide.matches && !e.target.closest('.dd')) closeAll(); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.dd') && (wide.matches || $('.dd-apply.open'))) closeAll(); });
 
   // ---------------------------------------------------------------- site search
   // The magnifier opens a sheet under the bar, as on apple.com: quick links first, then results as one types,
@@ -95,11 +105,12 @@
       if (!window.SEARCH_INDEX) { load(); return; }
       var hits = [];
       window.SEARCH_INDEX.forEach(function (p) {
-        var t = fold(p.t), h = fold(p.h), x = fold(p.x), score = 0;
+        var t = fold(p.t), h = fold(p.h), x = fold(p.x), k = fold(p.k), score = 0;
         for (var i = 0; i < terms.length; i++) {
           var term = terms[i], n = x.split(term).length - 1;
-          if (t.indexOf(term) < 0 && h.indexOf(term) < 0 && !n) return;
-          score += (t.indexOf(term) > -1 ? 12 : 0) + (h.indexOf(term) > -1 ? 5 : 0) + Math.min(n, 8);
+          var w = term.length > 2 && (' ' + k).indexOf(' ' + term) > -1;
+          if (t.indexOf(term) < 0 && h.indexOf(term) < 0 && !n && !w) return;
+          score += (t.indexOf(term) > -1 ? 12 : 0) + (h.indexOf(term) > -1 ? 5 : 0) + (w ? 10 : 0) + Math.min(n, 8);
         }
         hits.push({ p: p, s: score });
       });
@@ -128,6 +139,7 @@
       document.body.classList.toggle('search-open', open);
       if (open) setTimeout(function () { sinput.focus(); }, reduce ? 0 : 120);
     };
+    closeSearch = function () { if (isOpen()) setSearch(false); };
     sbtn.addEventListener('click', function () { setSearch(!isOpen()); });
     sinput.addEventListener('input', function () { find(sinput.value); });
     $('form', sbox).addEventListener('submit', function (e) {
@@ -227,9 +239,13 @@
   // softening. It never stops of its own accord: it turns slowly and steadily, a scroll of the page
   // or a drag spins it faster for a moment, and it eases back to its steady pace, in whichever
   // direction it was last sent. The pointer sliding past makes the front photographs swell, dock-style,
-  // and slows the turn a little; clicking changes nothing, so it never stalls. Keyboard
+  // and never slows the turn; clicking changes nothing, so it never stalls. Keyboard
   // users can focus it (which holds it still), turn it with the arrow keys, and Space pauses it.
   // With reduced motion it does not turn by itself. Every photograph in the folder passes by in turn.
+  // Smoothness, December 2026: place and speed never jump. A drag is followed through a short spring, so uneven
+  // pointer events do not show; letting go keeps the speed the photographs already had; a scroll is spread over
+  // several frames; everything runs on time, not on frames. Photographs are decoded before they are needed, and a
+  // frame changes only transforms and filters, which need no repainting.
   var hel = $('[data-helix]');
   if (hel) (function () {
     var slots = $$('li', hel), btns = slots.map(function (li) { return $('.hx', li); });
@@ -239,34 +255,43 @@
     var STEP = 34 * Math.PI / 180;      // turn between neighbouring photographs on a strand
     var SPACING = 0.46;                 // rise between neighbours, as a share of a photograph’s height
     var AUTO = reduce ? 0 : 0.0045;     // steady pace, in photographs per frame at 60 frames a second
-    var EASE = 0.05, MAXD = 60, KICK = 0.02, MAXV = 0.22;
+    var SETTLE = 620, FOLLOW = 30, SPREAD = 90, KICK = 0.0002, MAXV = 0.22, FLING = 0.6;   // milliseconds; and photographs per frame
     var MINS = 0.72, BACKFADE = 0.8, BACKBLUR = coarse ? 0 : 7;
     var W, H, w, h, gap, R, per, slotsUsed, cur = slots.map(function () { return -1; });
     var progress = 0, vel = AUTO, dir = 1, bank = 0, active = true, held = false, paused = false, last = 0, raf = 0, drag = null;
     // Dock-style zoom: the photographs at the front swell as the pointer slides past them and ease
     // back as it moves on; their neighbours step aside so a swelling photograph never covers them.
-    var MAG = 0.6, SIG = 0.85, HOVERPACE = 0.45;
+    var MAG = 0.6, SIG = 0.85;
     var pointer = null, q0 = 0, sb = [0, 0], big = btns.map(function (b) { return b.getAttribute('data-big'); });
     hel.classList.add('live', 'helix3d');
     hel.tabIndex = 0;
     hel.setAttribute('aria-label', 'Photographs from past programmes, turning slowly. Use the arrow keys to turn them, and Space to pause.');
     btns.forEach(function (b) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); });
+    var pool = {};                        // photographs loaded and decoded ahead of time, by number
+    var warm = function (k) {
+      k = ((k % M) + M) % M;
+      if (pool[k]) return pool[k];
+      var im = pool[k] = new Image(400, 500);
+      im.alt = ''; im.draggable = false; im.decoding = 'async'; im.src = photos[k].src;
+      if (im.decode) im.decode().catch(function () {});
+      return im;
+    };
+    var put = function (i, im) { var old = $('img', slots[i]); if (old === im) return; if (old) btns[i].replaceChild(im, old); else btns[i].appendChild(im); };
     var show = function (i, k) {
-      var b = btns[i], im = $('img', slots[i]), p = photos[k];
-      cur[i] = k;
+      var b = btns[i], p = photos[k];
+      cur[i] = k; want[i] = '';
       b.setAttribute('aria-label', p.label);
       b.style.setProperty('--c', p.c);
-      im.loading = 'eager';
-      im.dataset.want = '';
-      im.src = p.src;
+      put(i, warm(k));
     };
+    var want = slots.map(function () { return ''; });
     var sharpen = function (i) {          // the larger file, once a photograph has swollen
-      var im = $('img', slots[i]), k = cur[i], src = big[k];
-      if (!src || im.getAttribute('src') === src || im.dataset.want === src) return;
-      im.dataset.want = src;
-      var pre = new Image();
-      pre.onload = function () { if (cur[i] === k) im.src = src; };
-      pre.src = src;
+      var k = cur[i], src = big[k];
+      if (!src || want[i] === src) return;
+      want[i] = src;
+      var im = new Image(400, 500), swap = function () { if (cur[i] === k && want[i] === src) put(i, im); };
+      im.alt = ''; im.draggable = false; im.src = src;
+      if (im.decode) im.decode().then(swap, function () {}); else im.onload = swap;
     };
     var inOut = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
     var layout = function () {
@@ -279,7 +304,7 @@
       var side = Math.ceil((H / 2 + h * 1.4) / gap) + 1;
       per = Math.min(side * 2 + 1, Math.floor(slots.length / 2));
       slotsUsed = per * 2;
-      slots.forEach(function (li, i) { li.classList.toggle('lit', i < slotsUsed); });
+      slots.forEach(function (li, i) { li.classList.toggle('lit', i < slotsUsed); cur[i] = -1; });   // every place is filled afresh: a photograph may have moved to another
     };
     // erf, for the dock: the running total of a bell curve, so photographs make room for one another
     var erf = function (x) {
@@ -287,25 +312,27 @@
       var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
       return x < 0 ? -y : y;
     };
-    var render = function (fk) {
+    var toward = function (dt, tau) { return 1 - Math.exp(-dt / tau); };   // share of the way there after dt, at any frame rate
+    var render = function (dt) {
       var fadeStart = H / 2 + h * 0.15, fadeLen = h * 0.9;
-      var ease = 1 - Math.pow(1 - 0.14, fk || 1);
-      var aim = pointer && !(drag && drag.moved);
+      var ease = toward(dt || 16, drag && drag.moved ? 260 : 150);
+      var box = pointer && hel.getBoundingClientRect(), aim = box && !(drag && drag.moved);
+      var px = box ? pointer.x - box.left : 0, py = box ? pointer.y - box.top : 0;
       // The dock, in the manner of the photo rows on tashi-wangchuk.github.io: the pointer's height
       // marks a place on the strands; photographs there swell along a bell curve and every other
       // photograph on that strand slides along the helix by exactly the room the swelling takes, so
       // neighbours move apart and never cover one another. Only a strand facing the viewer near the
       // pointer swells. The place and the strength ease, so it all glides.
       if (aim) {
-        var q = -(pointer.y - H / 2) / gap;
-        if (Math.max(sb[0], sb[1]) < 0.02) q0 = q;
+        var q = -(py - H / 2) / gap;
+        if (Math.max(sb[0], sb[1]) < 0.004) q0 = q;
         q0 += (q - q0) * ease;
       }
       for (var st = 0; st < 2; st++) {
         var target = 0;
         if (aim) {
           var as = -q0 * STEP + st * Math.PI;
-          var front = clamp((Math.cos(as) - 0.15) / 0.55, 0, 1), dx = (pointer.x - (W / 2 + Math.sin(as) * R)) / (w * 1.15);
+          var front = clamp((Math.cos(as) - 0.15) / 0.55, 0, 1), dx = (px - (W / 2 + Math.sin(as) * R)) / (w * 1.15);
           target = front * Math.exp(-dx * dx / 2);
         }
         sb[st] += (target - sb[st]) * ease;
@@ -317,6 +344,7 @@
         var p0 = loop > per / 2 ? loop - per : loop;                   // place on the strand, centre = 0
         var k = ((((cyc + (loop > per / 2 ? 1 : 0)) * per + j) * 2 + s) % M + M) % M;
         if (cur[i] !== k) show(i, k);
+        if (p0 > per / 2 - 5) warm(k + slotsUsed); else if (p0 < 5 - per / 2) warm(k - slotsUsed);   // the next to come in at this end
         var b = sb[s], swell = 1, p = p0;
         if (b > 0.001) {
           var d = p0 - q0;
@@ -331,62 +359,65 @@
         var back = (1 - Math.cos(a)) / 2;
         var lift = (swell - 1) / MAG;
         var li = slots[i];
-        li.style.transform = 'translate3d(' + (W / 2 - w / 2 + Math.sin(a) * R).toFixed(1) + 'px,' + (H / 2 - h / 2 + y).toFixed(1) + 'px,' +
-          ((Math.cos(a) - 1) * R + lift * 60).toFixed(1) + 'px) rotateY(' + (a * 180 / Math.PI * (1 - 0.5 * lift)).toFixed(2) + 'deg) scale(' + (sc * swell).toFixed(3) + ')';
-        li.style.setProperty('--recede', (back * BACKFADE).toFixed(3));
-        var bl = Math.pow(back, 2) * BACKBLUR;
-        li.style.filter = bl > 0.15 ? 'blur(' + bl.toFixed(1) + 'px)' : '';
+        li.style.transform = 'translate3d(' + (W / 2 - w / 2 + Math.sin(a) * R).toFixed(3) + 'px,' + (H / 2 - h / 2 + y).toFixed(3) + 'px,' +
+          ((Math.cos(a) - 1) * R + lift * 60).toFixed(3) + 'px) rotateY(' + (a * 180 / Math.PI * (1 - 0.5 * lift)).toFixed(3) + 'deg) scale(' + (sc * swell).toFixed(5) + ')';
+        // softening and darkening in one filter, always present, so that no photograph pops as it turns away
+        li.style.filter = (BACKBLUR ? 'blur(' + (back * back * BACKBLUR).toFixed(3) + 'px) ' : '') + 'brightness(' + (1 - back * BACKFADE).toFixed(4) + ')';
         li.style.visibility = sc < 0.05 ? 'hidden' : '';
       }
     };
     var frame = function (t) {
-      var k = last ? clamp((t - last) / (1000 / 60), 0, 3) : 1;
+      var dt = last ? clamp(t - last, 1, 50) : 1000 / 60, k = dt / (1000 / 60);
       last = t;
-      if (!drag || !drag.moved) {
+      if (drag && drag.moved) {                 // the strands follow the hand through a short spring
+        var o = 1 / FOLLOW, off = progress - drag.want, v = vel / (1000 / 60), m = (v + o * off) * dt, e = Math.exp(-o * dt);
+        progress = drag.want + (off + m) * e;   // critically damped: place and speed both carry on from where they were
+        vel = (v - o * m) * e * (1000 / 60);
+        bank = 0;
+      } else {
         if (bank) {
-          var stepd = clamp(bank, -MAXD, MAXD);
-          dir = stepd > 0 ? 1 : -1;
-          vel = clamp(vel + stepd * KICK / 100, -MAXV, MAXV);
-          bank = 0;
+          var part = bank * toward(dt, SPREAD);
+          bank = Math.abs(bank) < 0.5 ? 0 : bank - part;
+          if (Math.abs(vel) < MAXV || vel * part < 0) vel += part * KICK;
+          if (Math.abs(vel) > AUTO * 1.5) dir = vel > 0 ? 1 : -1;
         }
-        var target = (held || paused) ? 0 : AUTO * dir * (pointer ? HOVERPACE : 1);
-        vel += (target - vel) * (1 - Math.pow(1 - EASE, k));
+        var target = (held || paused) ? 0 : AUTO * dir;
+        vel += (target - vel) * toward(dt, SETTLE);
         progress += vel * k;
       }
-      render(k);
+      render(dt);
       raf = active ? window.requestAnimationFrame(frame) : 0;
     };
     var start = function () { if (!raf) { last = 0; raf = window.requestAnimationFrame(frame); } };
     // A scroll of the page while the helix is in view spins it, without ever holding the page back.
-    if (!coarse) window.addEventListener('wheel', function (e) { if (active) bank += e.deltaY; }, { passive: true });
+    if (!coarse) window.addEventListener('wheel', function (e) { if (active) bank = clamp(bank + e.deltaY * (e.deltaMode === 1 ? 30 : 1), -900, 900); }, { passive: true });
     else {
       var lastY = window.scrollY;
-      window.addEventListener('scroll', function () { var y = window.scrollY; if (active) bank += (y - lastY); lastY = y; }, { passive: true });
+      window.addEventListener('scroll', function () { var y = window.scrollY; if (active) bank = clamp(bank + y - lastY, -900, 900); lastY = y; }, { passive: true });
     }
     // Dragging turns it directly; let go and it glides on, then settles back to its steady pace.
     if (!coarse) {
       hel.addEventListener('pointerdown', function (e) {
         if (e.button) return;
         e.preventDefault();
-        drag = { id: e.pointerId, y: e.clientY, y0: e.clientY, t: e.timeStamp, v: 0, moved: false };
+        drag = { id: e.pointerId, y: e.clientY, want: 0, moved: false };
         hel.classList.add('dragging');
         if (hel.setPointerCapture) hel.setPointerCapture(e.pointerId);
       });
       hel.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        if (!drag.moved && Math.abs(e.clientY - drag.y0) < 4) return;   // a click, not a drag
-        drag.moved = true;
-        var d = (drag.y - e.clientY) / gap, dt = Math.max(1, e.timeStamp - drag.t) / (1000 / 60);
-        progress += d;
-        drag.v = drag.v * 0.5 + 0.5 * (d / dt);
-        drag.y = e.clientY; drag.t = e.timeStamp;
+        if (!drag.moved) {
+          if (Math.abs(e.clientY - drag.y) < 4) return;       // a click, not a drag
+          drag.moved = true; drag.want = progress; drag.y = e.clientY;   // begin from here: no jump
+          return;
+        }
+        var d = (drag.y - e.clientY) / gap;
+        if (d) { drag.want += d; dir = d > 0 ? 1 : -1; }
+        drag.y = e.clientY;
       });
       var endDrag = function (e) {
         if (!drag || (e && e.pointerId !== drag.id)) return;
-        if (drag.moved) {                       // a plain click leaves the motion as it was
-          vel = clamp(drag.v, -MAXV, MAXV);
-          if (Math.abs(vel) > 0.0005) dir = vel > 0 ? 1 : -1;
-        }
+        if (drag.moved) vel = clamp(vel, -FLING, FLING);      // it keeps the speed it has; a plain click changes nothing
         drag = null; hel.classList.remove('dragging');
       };
       hel.addEventListener('pointerup', endDrag);
@@ -394,8 +425,7 @@
     }
     hel.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
-      var r = hel.getBoundingClientRect();
-      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+      pointer = { x: e.clientX, y: e.clientY };
     });
     hel.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') pointer = null; });
     hel.addEventListener('dragstart', function (e) { e.preventDefault(); });
@@ -473,10 +503,15 @@
       items.forEach(function (li, k) { li.classList.toggle('on', k === i); });
       pics.forEach(function (im, k) { im.classList.toggle('on', k === i); });
     };
-    var dio = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) set(items.indexOf(en.target)); });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    items.forEach(function (li) { dio.observe(li); });
+    // the step nearest the middle of the screen is lit, however fast the page was scrolled to it
+    var cur = 0, due = false, find = function () {
+      due = false; var mid = window.innerHeight / 2, best = 0, far = Infinity;
+      items.forEach(function (li, i) { var r = li.getBoundingClientRect(), d = Math.max(r.top - mid, mid - r.bottom, 0); if (d < far) { far = d; best = i; } });
+      if (best !== cur) set(cur = best);
+    }, ask = function () { if (!due) { due = true; window.requestAnimationFrame(find); } };
+    new IntersectionObserver(function (es) {
+      if (es[es.length - 1].isIntersecting) { window.addEventListener('scroll', ask, { passive: true }); ask(); } else { window.removeEventListener('scroll', ask); ask(); }
+    }).observe(day);
     set(0);
   });
 
@@ -717,55 +752,6 @@
   window.addEventListener('resize', draw);
 })();
 
-/* Pangbisa story: the opening photograph drifts slower than the page and slowly draws closer, the title rises
-   away over it, blocks fade up as they arrive, and the wheel glides (as on yoeja.com) */
-(function () {
-  var page = document.querySelector('.pb');
-  if (!page) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var blocks = page.querySelectorAll('.pb-r');
-  if (reduce || !('IntersectionObserver' in window)) { blocks.forEach(function (b) { b.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -12% 0px' });
-  blocks.forEach(function (b) { io.observe(b); });
-  var hero = page.querySelector('.pb-hero'), pic = hero.querySelector('.pb-hero-img'), h1 = hero.querySelector('h1'), ticking = false;
-  var draw = function () {
-    ticking = false;
-    var y = window.scrollY, H = hero.offsetHeight;
-    if (y > H * 1.2) return;
-    var t = Math.min(1, y / H);
-    pic.style.setProperty('--py', (y * 0.32).toFixed(1) + 'px');
-    pic.style.setProperty('--ps', (1.04 + t * 0.08).toFixed(4));
-    h1.style.setProperty('--ty', (-y * 0.18).toFixed(1) + 'px');
-    h1.style.setProperty('--to', Math.max(0, 1 - t * 1.6).toFixed(3));
-  };
-  draw();
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(draw); } }, { passive: true });
-  /* gliding wheel: mouse and trackpad on computers only */
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  var target = window.scrollY, cur = target, running = false;
-  var max = function () { return document.documentElement.scrollHeight - window.innerHeight; };
-  var step = function () {
-    if (Math.abs(window.scrollY - Math.round(cur)) > 3) { target = cur = window.scrollY; running = false; return; }   /* something else scrolled: stand aside */
-    cur += (target - cur) * 0.1;
-    if (Math.abs(target - cur) < 0.5) { cur = target; running = false; }
-    window.scrollTo(0, Math.round(cur));
-    if (running) requestAnimationFrame(step);
-  };
-  window.addEventListener('wheel', function (e) {
-    if (e.ctrlKey || e.defaultPrevented) return;
-    if (document.querySelector('.search-sheet[open], dialog[open]')) return;
-    e.preventDefault();
-    if (!running) { target = cur = window.scrollY; }
-    var d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
-    target = Math.max(0, Math.min(max(), target + d));
-    if (!running) { running = true; requestAnimationFrame(step); }
-  }, { passive: false });
-  window.addEventListener('scroll', function () { if (!running) { target = cur = window.scrollY; } }, { passive: true });
-})();
-
-
 /* Campus life weather card: switch between Celsius and Fahrenheit */
 (function () {
   document.querySelectorAll('.wx-card').forEach(function (card) {
@@ -846,3 +832,23 @@ document.querySelectorAll('[data-copy]').forEach(function (b) {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () {});
   });
 });
+/* iPhones show a pressed (:active) style only when the page listens for touches */
+document.addEventListener('touchstart', function () {}, { passive: true });
+
+/* The time left to apply (Admissions). Counted from the clock each second, so it is right after the page has slept; the same moment
+   everywhere in the world, since the date carries Bhutan's own hour. When it is over the clock goes and the heading says so. */
+(function () {
+  var box = document.querySelector('.tick'); if (!box) return;
+  var end = Date.parse(box.dataset.until), n = box.querySelectorAll('b'), l = box.querySelectorAll('small'), name = ['day', 'hour', 'minute', 'second'];
+  if (isNaN(end)) return;
+  var show = function () {
+    var s = Math.ceil((end - Date.now()) / 1000);
+    if (s <= 0) { box.hidden = true; var h = box.parentNode.querySelector('h2'); if (h) h.firstChild.nodeValue = h.firstChild.nodeValue.replace('close on', 'closed on'); return; }
+    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach(function (v, i) {
+      var t = (v < 10 ? '0' : '') + v, w = name[i] + (v === 1 ? '' : 's');
+      if (n[i].textContent !== t) n[i].textContent = t; if (l[i].textContent !== w) l[i].textContent = w;
+    });
+    box.hidden = false; setTimeout(show, 1000 - (Date.now() % 1000) + 5);
+  };
+  show();
+})();

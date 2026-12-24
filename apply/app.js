@@ -45,7 +45,7 @@
   var F = DGIForm, $$ = F.$$, value = F.value;
   function $(id) { return document.getElementById(id); }
   var form = $('form'), parts = $$('[data-part]');
-  var KEY = 'dgi-sp-2027', current = 'start', picked = -1, video = null, finished = false, sending = false;
+  var KEY = 'dgi-sp-2027', video = null, finished = false, sending = false;
 
   /* ---------- dates and ages ---------- */
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -70,6 +70,17 @@
     var a = ageOn(b, CONFIG.programmeStart);
     return a < CONFIG.minAge || a > CONFIG.maxAge ? 'The programme is for students who are 14 to 18 years old on 4 July 2027' : '';
   };
+  F.rules.grade = function (v) { return !v || /^Grade \d/.test(v) ? '' : 'The programme is for students in grades 9 to 12'; };
+  F.rules.attend = function (v) { return v === 'No' ? 'Participants are required to attend the full programme' : ''; };
+  // The answer to "Can I apply?", from the three questions at the start.
+  function eligible() {
+    var b = dob(), a = b && ageOn(b, CONFIG.programmeStart), why = [], more = '', g = value('grade');
+    if (b && (a < CONFIG.minAge || a > CONFIG.maxAge)) why.push('You will be ' + a + ' on 4 July 2027. The programme is for students aged 14 to 18 on that day.');
+    if (g && F.rules.grade(g)) why.push('The programme is for students in grades 9 to 12.');
+    if (value('attend') === 'No') why.push('Participants are required to attend the full programme, from 4 to 20 July 2027.');
+    if (b && a >= 18 && why.length && value('attend') !== 'No') more = 'Applicants aged 18 or older may be eligible for an internship. Please see the <a href="internship.html">internship application</a>.';
+    return { done: !!b && !!g && !!value('attend'), why: why, more: more };
+  }
   F.rules.guardianEmail = function (v) { return v && v.toLowerCase() === value('email').toLowerCase() ? 'Enter your parent or guardian’s own email address, not yours' : ''; };
   F.rules.refEmail = function (v) {
     v = v.toLowerCase();
@@ -123,52 +134,6 @@
     return store('readwrite', function (s) { return s.delete('video'); }).catch(function () {});
   }
 
-  /* ---------- the first page, the form and the thank-you page ---------- */
-  function go(id, opts) {
-    opts = opts || {};
-    if (finished) { if (id !== 'done') return location.replace(location.pathname); }
-    else if (id !== 'apply') id = 'start';
-    current = id;
-    $$('[data-screen]').forEach(function (s) { s.hidden = (s.dataset.screen === 'start') !== (id === 'start'); });
-    form.hidden = id === 'done'; $('done').hidden = id !== 'done';
-    $('rail').hidden = $('applyBy').hidden = $('where').hidden = id === 'done';
-    if (CONFIG.draft) $('sample').hidden = finished;
-    document.title = { start: 'Apply', apply: 'Application form', done: 'Application complete' }[id] + ' | DGI Summer Programme 2027';
-    if (!opts.fromHistory) history[opts.replace ? 'replaceState' : 'pushState'](null, '', '#' + id);
-    window.scrollTo(0, 0); picked = -1; spy();
-    if (!opts.first) document.querySelector({ start: '.start h1', apply: '#form h1', done: '#done h1' }[id]).focus({ preventScroll: true });
-  }
-
-  // The list of sections beside the form, with a tick for each one that is complete.
-  var calm = matchMedia('(prefers-reduced-motion: reduce)');
-  var ticks = parts.map(function (s, i) {
-    var li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span'), h = s.querySelector('h2');
-    b.type = 'button'; b.textContent = h.textContent; t.className = 'tick'; t.textContent = '✓'; t.setAttribute('role', 'img'); t.setAttribute('aria-label', 'complete'); t.hidden = true;
-    b.onclick = function () { picked = i; spy(); s.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); };
-    b.append(t); li.append(b); $('rail').append(li); return t;
-  });
-  // Marks the section being read as the page scrolls. A section chosen from the list stays marked until the reader scrolls again.
-  function spy() {
-    if (current !== 'apply') return;
-    // The reading line is a third of the way down. Near the end of the page it slides to the bottom, so the short last sections each get their turn.
-    var now = 0, left = document.documentElement.scrollHeight - innerHeight - scrollY, line = innerHeight * .35 + Math.max(0, innerHeight * .65 - left);
-    parts.forEach(function (s, i) { if (s.getBoundingClientRect().top <= line) now = i; });
-    if (picked >= 0) now = picked;
-    var rail = $('rail'), where = $('where');
-    Array.prototype.forEach.call(rail.children, function (li, i) {
-      if (i === now) li.firstChild.setAttribute('aria-current', 'true'); else li.firstChild.removeAttribute('aria-current');
-    });
-    rail.style.setProperty('--y', rail.children[now].offsetTop + 'px'); rail.style.setProperty('--h', rail.children[now].offsetHeight + 'px');
-    where.children[0].textContent = parts[now].querySelector('h2').textContent;
-    where.children[1].textContent = (now + 1) + ' of ' + parts.length;
-    where.children[2].style.transform = 'scaleX(' + (now + 1) / parts.length + ')';
-  }
-  var waiting = false;
-  function onScroll() { if (!waiting) { waiting = true; requestAnimationFrame(function () { waiting = false; spy(); }); } }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  ['wheel', 'touchmove', 'keydown'].forEach(function (e) { addEventListener(e, function () { picked = -1; }, { passive: true }); });
-
   function problems(part, show) {
     var list = F.validate(part, show);
     if (part.dataset.part === 'video') {
@@ -178,10 +143,15 @@
     return list;
   }
   function refresh() {
+    gate.draw();
     var all = [];
-    parts.forEach(function (s, i) { var list = problems(s); ticks[i].hidden = !!list.length; all = all.concat(list); });
+    parts.forEach(function (s) { all = all.concat(problems(s)); });
+    progress();
     if (form.querySelector('.errors')) F.showErrors(form, all, true);
   }
+
+  var gate = F.gate(form, eligible);
+  var progress = F.sections(form, function (s) { return problems(s); });
 
   function lock(on) {
     sending = on; $('send').disabled = on; $('clear').disabled = on;
@@ -197,16 +167,16 @@
     sendApplication(answers(), video, function (p) { $('send').textContent = 'Sending video, ' + Math.round(p * 100) + '%'; }).then(function () {
       $('doneRef').textContent = value('refName');
       summary($('doneSummary'));
-      finished = true; wipe(); go('done', { replace: true });
+      finished = true; wipe(); closeCamera();
+      form.hidden = true; F.finish(); $('done').hidden = false; document.title = 'Application complete | DGI Summer Programme 2027';
+      $('done').querySelector('h1').focus({ preventScroll: true });
     }).catch(function (e) {
       F.showErrors(form, [{ message: e && e.shown ? e.message : 'Your application could not be sent. Please check your connection and submit again. Your answers have been saved.', target: $('send') }]);
     }).finally(function () { lock(false); $('send').textContent = 'Submit application'; });
   });
   // Pressing Enter in a box should not submit a long form that is only half complete.
   form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input')) e.preventDefault(); });
-  $('begin').onclick = function () { go('apply'); };
-  window.addEventListener('popstate', function () { closeCamera(); go(location.hash.slice(1), { fromHistory: true }); });
-  function changed(e) { if (/^dob/.test(e.target.name)) setConsent(); save(); refresh(); }
+  function changed(e) { if (/^dob/.test(e.target.name)) { setConsent(); if (value('dobDay') && value('dobMonth') && value('dobYear') && !dob()) F.mark($('dob'), F.rules.dob()); } save(); refresh(); }
   form.addEventListener('input', changed);
   form.addEventListener('change', changed);
   $('print').onclick = function () { window.print(); };
@@ -220,7 +190,7 @@
     var groups = [
       ['Personal information', [['Full name', a.fullName], ['Date of birth', b ? b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear() : ''], ['Gender', a.gender],
         ['Country of citizenship', a.citizenship], ['Email address', a.email], ['Phone number', a.phone]]],
-      ['Academic background', [['Current school', a.school], ['City or town', a.schoolCity], ['Country', a.schoolCountry], ['Current grade or year', a.grade], ['Language of instruction', a.language], ['Curriculum', a.curriculum || 'Not provided']]],
+      ['Academic background', [['Current school', a.school], ['City or town', a.schoolCity], ['Country', a.schoolCountry], ['Grade level in July 2027', a.grade], ['Language of instruction', a.language], ['Curriculum', a.curriculum || 'Not provided']]],
       ['Parent or guardian', [['Full name', a.guardianName], ['Relationship to applicant', a.guardianRelation], ['Email address', a.guardianEmail], ['Phone number', a.guardianPhone]]
         .concat($('guardianConsent').closest('.field').hidden ? [] : [['Parental consent', a.guardianConsent ? 'Given' : '']])],
       ['Statement and video', [['Statement of interest', a.why, true], ['Video introduction', video ? clock(video.seconds) + (video.seconds ? ' long' : 'Added') : '']]],
@@ -268,7 +238,7 @@
     var probe = document.createElement('video'), url = URL.createObjectURL(f), settled = false;
     function finish(sec) {
       if (settled) return; settled = true; URL.revokeObjectURL(url);
-      if (sec > CONFIG.maxSeconds + 3) return clipError('This video is ' + clock(sec) + ' long. Please keep it to 2 minutes');
+      if (sec > CONFIG.maxSeconds + 3) return clipError('This video is ' + clock(sec) + ' long. The maximum length is 2 minutes');
       setVideo({ blob: f, seconds: sec, name: f.name, type: f.type });
     }
     probe.preload = 'metadata';
@@ -353,20 +323,19 @@
   }
   $('sample').onclick = function () {
     var b = this; b.disabled = true;
-    fill({ fullName: 'Sample Student', dobDay: '12', dobMonth: '3', dobYear: '2011', gender: 'Prefer not to say', citizenship: 'Bhutan', email: 'student@example.com', phone: '+000 000 0000', heard: 'School or teacher', privacy: 'Yes',
+    fill({ fullName: 'Sample Student', dobDay: '12', dobMonth: '3', dobYear: '2011', gender: 'Female', citizenship: 'Bhutan', email: 'student@example.com', phone: '+000 000 0000', heard: 'School or teacher', privacy: 'Yes', attend: 'Yes',
       school: 'Sample School', schoolCity: 'Thimphu', schoolCountry: 'Bhutan', grade: 'Grade 10', language: 'English', curriculum: '', guardianName: 'Sample Parent', guardianRelation: 'Legal guardian', guardianEmail: 'parent@example.com', guardianPhone: '+000 000 0000', guardianConsent: 'Yes',
       refName: 'Sample Teacher', refRelation: 'Teacher', refOrg: 'Sample School', refEmail: 'teacher@example.com',
       why: 'This is sample text to show how a written answer looks. Last year I started a small repair table at school because people kept throwing away things that only needed a screw or some glue. I was not very good at it. A younger student taught me how to solder, and I learned that asking for help early saves a lot of broken radios. I would like to spend time with people who have grown up differently from me and make something useful together.' });
-    sampleVideo().then(function (v) { if (v) setVideo(v); save(); refresh(); b.disabled = false; if (current === 'start') go('apply'); });
+    sampleVideo().then(function (v) { if (v) setVideo(v); gate.open(true); save(); refresh(); b.disabled = false; $('begin').click(); });
   };
 
   /* ---------- start ---------- */
   if (!CONFIG.draft) $$('[data-draft]').forEach(function (e) { e.remove(); });
   try {
     var s = JSON.parse(localStorage.getItem(KEY));
-    if (s) { fill(s.a); if (s.a.fullName) $('begin').textContent = 'Continue application'; }
+    if (s) { fill(s.a); gate.open(!!s.a.fullName); if (s.a.fullName) $('begin').hidden = false; }
   } catch (e) { /* start fresh */ }
   store('readonly', function (st) { return st.get('video'); }).then(function (v) { if (v && !video) { video = v; showClip(); refresh(); } }).catch(function () {});
   setConsent(); refresh();
-  go(location.hash.slice(1), { replace: true, first: true });
 })();
