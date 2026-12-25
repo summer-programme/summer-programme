@@ -6,6 +6,7 @@
    Type is Apple's system font (SF Pro on Apple devices; Helvetica Neue or Arial elsewhere). */
 :root{
   --jet:#17171C; /* the black of the buttons */
+  --warm:#FBE9DF; /* the white buttons of the dark sections, when pointed at */
   --night:#0D0B0A; --cherry:#A51C30; --cherry-dark:#86142A; --pink:#E5606F;
   --pine:#1E4740; --pine-dark:#15332E; --sand:#F5EFE3; --mist:#F4F2EE;
   --chili:#C8402C; --chili-deep:#9E2F1F; --chili-night:#74200F; --cream:#F5EFE3; --jade:#1E6B52; --seaglass:#9CCFC0; --petal:#F4C2CB;
@@ -1165,9 +1166,10 @@ body.v2.p-learning:not(.ma) .ab-quote-panel figcaption span{color:rgba(245,245,2
 .la-road2-btn,.v2 main a.la-road2-btn{align-self:flex-start;display:inline-block;background:#fff;color:#1d1d1f;
   border-radius:999px;padding:14px 28px;font-size:1rem;font-weight:500;text-decoration:none;
   transition:background-color .25s ease,color .25s ease}
-/* the whole button turns black, as Apply and the footer (the user's choice), under the pointer, under a finger, and when reached with the Tab key */
-@media (hover:hover){ .la-road2-btn:hover,.v2 main a.la-road2-btn:hover{background:var(--jet);color:#fff} }
-.la-road2-btn:active,.v2 main a.la-road2-btn:active,.la-road2-btn:focus-visible,.v2 main a.la-road2-btn:focus-visible{background:var(--jet);color:#fff}
+/* under the pointer, under a finger, and when reached with the Tab key, the white buttons of the dark sections warm to a slightly darker cream (--warm).
+   Never black: on a black section the button would disappear (the user, 25 December 2026) */
+@media (hover:hover){ .la-road2-btn:hover,.v2 main a.la-road2-btn:hover{background:var(--warm);color:#1d1d1f} }
+.la-road2-btn:active,.v2 main a.la-road2-btn:active,.la-road2-btn:focus-visible,.v2 main a.la-road2-btn:focus-visible{background:var(--warm);color:#1d1d1f}
 .la-road2-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .la-road2 figure{position:relative;margin:0;overflow:hidden;background:#222}
 .la-road2 figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:42% 40%}
@@ -1945,7 +1947,7 @@ body.p-support .sp-mentor .u-ph img{object-position:50% 50%}
 }
 /* Admissions closes on one photograph whose light runs down the floor into the dark, where the countdown stands. One weight, one ivory;
    the photograph brings the colour. The countdown (site.js) is not shown without the script, nor once the day has passed. */
-@font-face{font-family:"Countdown Tall";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/countdown-tall-regular.woff2) format("woff2")}
+@font-face{font-family:"Countdown Round";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/countdown-round.woff2) format("woff2")}   /* our own figures: tools/round_digits.py */
 .ad-close{position:relative;background:var(--jet);color:#FBF3E7;padding:0 0 clamp(48px,4.6vw,84px);overflow:hidden}
 .ad-close figure{position:relative;margin:0;height:clamp(300px,35vw,760px)}
 .ad-close figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
@@ -1953,12 +1955,12 @@ body.p-support .sp-mentor .u-ph img{object-position:50% 50%}
 .ad-close-in{position:relative;margin:clamp(-120px,-6.6vw,-56px) auto 0;padding:0 16px;text-align:center}
 .ad-close h2,.v2 main .ad-close h2{margin:0;max-width:none;color:inherit;font-weight:400;font-size:clamp(1.75rem,3.2vw,3.25rem);line-height:1.12;letter-spacing:-.022em;text-align:center}
 .ad-close h2 span{white-space:nowrap}
-.tick{--air:min(3.6vw,40px);display:grid;grid-template-columns:repeat(4,auto);justify-content:center;margin:clamp(26px,2.7vw,46px) 0 clamp(30px,3vw,50px);font-size:min(12vw,clamp(5.4rem,6.7vw,8rem))}
+.tick{--air:clamp(10px,2.45vw,40px);display:grid;grid-template-columns:repeat(4,auto);justify-content:center;margin:clamp(26px,2.7vw,46px) 0 clamp(30px,3vw,50px);font-size:min(16vw,clamp(4.6rem,7vw,7.1rem))}
 .tick[hidden]{display:none}
 .v2 main .ad-close .tick[hidden]+a.la-road2-btn{margin-top:clamp(24px,2.4vw,40px)}
 .tick span{display:block;padding:0 var(--air)}
-.tick span:not(:first-child){border-left:1px solid rgba(251,243,231,.2)}
-.tick b{display:block;font-family:"Countdown Tall","Arial Narrow",sans-serif;font-weight:400;line-height:.94;letter-spacing:0;font-variant-numeric:tabular-nums lining-nums}
+.tick b{display:block;font-family:"Countdown Round",Inter,sans-serif;font-weight:400;line-height:.76;letter-spacing:0;font-variant-numeric:tabular-nums}
+.tick span:first-child b{font-variant-numeric:normal}   /* the days change once a day, so they may sit closer */
 .tick small{display:flex;justify-content:center;width:0;margin:clamp(8px,1vw,16px) auto 0;white-space:nowrap;font-size:clamp(.8125rem,1.2vw,1.1875rem);line-height:1.2;color:rgba(251,243,231,.7)}
 .ad-close .la-road2-btn,.v2 main .ad-close a.la-road2-btn{margin-inline:auto}
 @media (max-width:860px){
@@ -2262,7 +2264,7 @@ body.p-pangbisa,body.p-pangbisa main{background:#07080b}
 .jr-text{position:absolute;z-index:3;inset:calc(var(--hh) + clamp(22px,5svh,58px)) 22px clamp(28px,5svh,56px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:#f7f3ec}
 .v2 main .jr-text h2,.jr-text h2{max-width:15ch;margin:0;font:600 clamp(2.1rem,4.4vw,4.4rem)/1.04 var(--sans);letter-spacing:-.022em;color:#f7f3ec;text-wrap:balance;text-shadow:0 0 34px rgba(5,7,12,.55)}
 .jr-more{display:grid;justify-items:center;gap:clamp(16px,1.6vw,24px)} .v2 main .jr-text p,.jr-text p{max-width:62ch;margin:0;font:500 clamp(1.06rem,1.35vw,1.28rem)/1.48 var(--sans);color:#eceaf0;text-wrap:balance;text-shadow:0 0 18px rgba(5,7,12,.7)}
-.v2 main .jr-text a.jr-go,.jr-go{display:inline-flex;align-items:center;gap:10px;padding:16px 25px;border-radius:999px;background:#f7f3ec;color:#14161c;font:400 clamp(1rem,1.25vw,1.125rem)/1.2 var(--sans);text-decoration:none;transition:background .25s,color .25s} .v2 main .jr-text a.jr-go:hover,.v2 main .jr-text a.jr-go:focus-visible{background:var(--jet);color:#fff} .jr-go:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.v2 main .jr-text a.jr-go,.jr-go{display:inline-flex;align-items:center;gap:10px;padding:16px 25px;border-radius:999px;background:#f7f3ec;color:#14161c;font:400 clamp(1rem,1.25vw,1.125rem)/1.2 var(--sans);text-decoration:none;transition:background .25s,color .25s} .v2 main .jr-text a.jr-go:is(:hover,:active,:focus-visible){background:var(--warm);color:#1d1d1f} .jr-go:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .jr-go i{width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .35s} .jr-go:hover i{transform:translateX(5px) rotate(45deg)}
 @media (min-width:1000px){ .v2 main .jr-text h2,.jr-text h2{max-width:none;white-space:nowrap} }
 @media (max-aspect-ratio:19/20){ .jr-text{justify-content:flex-start;gap:16px} .tl-home .tl-stage::after{display:none} .v2 main .jr-text p{max-width:46ch} }
@@ -2323,14 +2325,15 @@ img[style*="--lq"]{background-image:var(--lq);background-size:cover;background-r
   :is(.nav>ul>li>a:hover,.nav .dd-btn:hover,.nav .dd.open .dd-btn,.search-btn:hover) .roll>span+span{transform:none}
   .light{position:relative;z-index:5;isolation:isolate}   /* above the open menu's sheet, or the sheet would cut the light off */
   .light::before,.la-road2-btn::before,.jr-go::before{content:"";position:absolute;z-index:-2;inset:0;border-radius:99px;opacity:0;pointer-events:none;background:linear-gradient(270deg,#D18EE2,#FF7759);filter:blur(8px);transform:translate(-6px,6px);transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
-  .light::before{inset:calc(50% - 18px) 0}
-  :is(.light:hover,.light.open)::before,:is(.la-road2-btn,.jr-go):hover::before{opacity:1;transform:translate(-8px,8px)}
+  .light::before{inset:calc(50% - 17px) 1px;background:linear-gradient(270deg,#C77DE0 12%,#FF7759 78%);filter:blur(7px);transform:translate(-1px,3px)}   /* Apply is half as wide as Cohere's button, so its light is smaller and softer */
+  :is(.light:hover,.light.open)::before{opacity:.75;transform:translate(-3px,5px)}
+  :is(.la-road2-btn,.jr-go):hover::before{opacity:.8;transform:translate(-7px,7px)}
   /* the white buttons on photographs: their colour is laid on ::after, so the light can pass behind it */
   .la-road2-btn,.v2 main a.la-road2-btn,.jr-go,.v2 main .jr-text a.jr-go{position:relative;isolation:isolate;background:none}
   :is(.la-road2-btn,.jr-go)::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:99px;background:#fff;transition:background .25s ease}
   .jr-go::after{background:#f7f3ec}
-  .v2 main a.la-road2-btn:is(:hover,:active,:focus-visible),.v2 main .jr-text a.jr-go:is(:hover,:active,:focus-visible){background:none;color:#fff}
-  :is(.la-road2-btn,.jr-go):is(:hover,:active,:focus-visible)::after{background:var(--jet)}
+  .v2 main a.la-road2-btn:is(:hover,:active,:focus-visible),.v2 main .jr-text a.jr-go:is(:hover,:active,:focus-visible){background:none;color:#1d1d1f}
+  :is(.la-road2-btn,.jr-go):is(:hover,:active,:focus-visible)::after{background:var(--warm)}
   :is(.nav>ul>li>a,.nav .dd-btn,.search-btn):focus-visible{outline:none} :is(.nav>ul>li>a,.nav .dd-btn,.search-btn):focus-visible::after{opacity:1;background:none;box-shadow:0 0 0 2px var(--jet)}   /* reached with the keyboard: a line round the same shape */
   :is(.nav>ul>li>a,.nav .dd-btn,.search-btn):focus-visible:hover::after{background:#EDEDF0}
 }

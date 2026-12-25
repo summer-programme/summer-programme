@@ -71,15 +71,13 @@
     return a < CONFIG.minAge || a > CONFIG.maxAge ? 'The programme is for students who are 14 to 18 years old on 4 July 2027' : '';
   };
   F.rules.grade = function (v) { return !v || /^Grade \d/.test(v) ? '' : 'The programme is for students in grades 9 to 12'; };
-  F.rules.attend = function (v) { return v === 'No' ? 'Participants are required to attend the full programme' : ''; };
-  // The answer to "Can I apply?", from the three questions at the start.
+  // The answer to "Can I apply?", from the date of birth and the grade at the start.
   function eligible() {
     var b = dob(), a = b && ageOn(b, CONFIG.programmeStart), why = [], more = '', g = value('grade');
     if (b && (a < CONFIG.minAge || a > CONFIG.maxAge)) why.push('You will be ' + a + ' on 4 July 2027. The programme is for students aged 14 to 18 on that day.');
     if (g && F.rules.grade(g)) why.push('The programme is for students in grades 9 to 12.');
-    if (value('attend') === 'No') why.push('Participants are required to attend the full programme, from 4 to 20 July 2027.');
-    if (b && a >= 18 && why.length && value('attend') !== 'No') more = 'Applicants aged 18 or older may be eligible for an internship. Please see the <a href="internship.html">internship application</a>.';
-    return { done: !!b && !!g && !!value('attend'), why: why, more: more };
+    if (b && a >= 18 && why.length) more = 'Applicants aged 18 or older may be eligible for an internship. Please see the <a href="internship.html">internship application</a>.';
+    return { done: !!b && !!g, why: why, more: more };
   }
   F.rules.guardianEmail = function (v) { return v && v.toLowerCase() === value('email').toLowerCase() ? 'Enter your parent or guardian’s own email address, not yours' : ''; };
   F.rules.refEmail = function (v) {
@@ -323,7 +321,7 @@
   }
   $('sample').onclick = function () {
     var b = this; b.disabled = true;
-    fill({ fullName: 'Sample Student', dobDay: '12', dobMonth: '3', dobYear: '2011', gender: 'Female', citizenship: 'Bhutan', email: 'student@example.com', phone: '+000 000 0000', heard: 'School or teacher', privacy: 'Yes', attend: 'Yes',
+    fill({ fullName: 'Sample Student', dobDay: '12', dobMonth: '3', dobYear: '2011', gender: 'Female', citizenship: 'Bhutan', email: 'student@example.com', phone: '+000 000 0000', heard: 'School or teacher', privacy: 'Yes',
       school: 'Sample School', schoolCity: 'Thimphu', schoolCountry: 'Bhutan', grade: 'Grade 10', language: 'English', curriculum: '', guardianName: 'Sample Parent', guardianRelation: 'Legal guardian', guardianEmail: 'parent@example.com', guardianPhone: '+000 000 0000', guardianConsent: 'Yes',
       refName: 'Sample Teacher', refRelation: 'Teacher', refOrg: 'Sample School', refEmail: 'teacher@example.com',
       why: 'This is sample text to show how a written answer looks. Last year I started a small repair table at school because people kept throwing away things that only needed a screw or some glue. I was not very good at it. A younger student taught me how to solder, and I learned that asking for help early saves a lot of broken radios. I would like to spend time with people who have grown up differently from me and make something useful together.' });
