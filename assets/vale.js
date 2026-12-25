@@ -199,7 +199,7 @@
     gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.K, k);
     gl.uniform3f(U.S, sun[0], sun[1] + 190 * Math.pow(1 - up, 3), sun[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   var begin = function () {
-    size(); frame(30, motion ? 0 : 1, motion ? 0 : 1); cv.classList.add('on'); if (words) { sec.classList.remove('plain'); seat(); }
+    size(); frame(30, motion ? 0 : 1, motion ? 0 : 1); cv.classList.add('on'); document.dispatchEvent(new Event('cover')); sharpen(); if (words) { sec.classList.remove('plain'); seat(); }
     if (!motion) { window.addEventListener('resize', function () { size(); frame(30, 1); }); return; }
     var start = performance.now(), last = 0, raf = 0, shown = true;
     var tick = function (now) {
@@ -214,6 +214,26 @@
       if (!shown && raf) { cancelAnimationFrame(raf); raf = 0; }
     }).observe(cv);
     raf = requestAnimationFrame(tick);
+  };
+  // The cover opens with the land at half size, which comes three times sooner, and takes the full sheet when it is here: laid in a strip
+  // at a time, one to a frame, so that nothing on the screen waits for it.
+  var sharpen = function () {
+    if (!eve || wide * k < 1900 || (navigator.connection && navigator.connection.saveData)) return;
+    if (!window.createImageBitmap || !window.fetch || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 3400) return;
+    var way = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+    fetch(cv.getAttribute('data-land')).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, way); }).then(function (im) {      // unpacked once, away from the page's own work
+      var W = im.width, H = im.height, step = 115, tex = gl.createTexture();
+      var hold = function (unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); };
+      hold(7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (d) { gl.texParameteri(gl.TEXTURE_2D, d[0], d[1]); });
+      var lay = function (y) {
+        if (y >= H) { hold(0); if (im.close) im.close(); if (!motion) frame(30, 1, 1); return; }
+        createImageBitmap(im, 0, y, W, Math.min(step, H - y), way).then(function (s) {
+          requestAnimationFrame(function () { hold(7); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, s); if (s.close) s.close(); lay(y + step); });
+        }, function () {});
+      };
+      lay(0);
+    }).catch(function () {});                                                                                  // the half-size land stays
   };
   var fetchPlate = function (i, src, then) {
     var im = new Image();
@@ -257,7 +277,7 @@
   };
   var sheets = 0;
   if (eve) gl.uniform1i(U.Y, 6);
-  var need = [wide * k < 1900 ? 'data-land-m' : 'data-land', 'data-air'].concat(['data-clouds']);
+  var need = [eve || wide * k < 1900 ? 'data-land-m' : 'data-land', 'data-air'].concat(['data-clouds']);
   need.concat(eve ? ['data-sky'] : []).forEach(function (src, i) { if (src === 'data-sky') i = 3;
     fetchPlate(i, src, function () { if (++sheets === (eve ? 4 : 3)) begin(); });
   });

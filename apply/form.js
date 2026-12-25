@@ -1,3 +1,4 @@
+if (DGI_CONFIG.draft) document.documentElement.classList.add('is-draft');
 /* Checks shared by the application and the referee form. */
 var DGIForm = (function () {
   'use strict';

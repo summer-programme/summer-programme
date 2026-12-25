@@ -158,6 +158,39 @@
     });
   }
 
+  // ---------------------------------------------------------------- pictures in good time
+  // On the home page nothing else is fetched until the cover has been painted (assets/vale.js says when), or after four seconds.
+  var waits = $('.ib-dzong') ? [] : null;
+  var afterCover = function (fn) { if (waits) waits.push(fn); else fn(); };
+  var goOn = function () { var w = waits || []; waits = null; w.forEach(function (fn) { fn(); }); };
+  document.addEventListener('cover', goOn); setTimeout(goOn, 4000);
+  var thrift = navigator.connection && navigator.connection.saveData;
+  // Photographs further down are fetched two screens before they are reached.
+  if ('IntersectionObserver' in window && !thrift) window.addEventListener('load', function () { afterCover(function () {
+    var near = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.loading = 'eager'; near.unobserve(en.target); } });
+    }, { rootMargin: '200% 0px' });
+    $$('img[loading="lazy"]').forEach(function (im) { near.observe(im); });
+  }); });
+  // When a link to another page is pointed at or touched, that page and its first picture are fetched, so that both are there on arrival.
+  var fetched = {}, wait = 0;
+  var ahead = function (a) {
+    var u = a.origin === location.origin && !a.hasAttribute('download') && a.pathname !== location.pathname && !/\.(?!html)\w+$/.test(a.pathname) ? a.origin + a.pathname : '';
+    if (!u || fetched[u] || thrift || !window.fetch || !window.DOMParser) return;
+    fetched[u] = true;
+    fetch(u).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var d = new DOMParser().parseFromString(t, 'text/html'), abs = function (s) { return new URL(s, u).href; };
+      $$('link[rel="preload"][as="image"]', d).forEach(function (l) { new Image().src = abs(l.getAttribute('href')); });
+      var im = $('img[fetchpriority="high"]', d); if (!im) return;
+      var src = im.getAttribute('srcset') || im.getAttribute('src'), n = new Image();
+      $$('source', im.parentNode).some(function (s) { if (!window.matchMedia(s.getAttribute('media') || 'all').matches) return false; src = s.getAttribute('srcset'); return true; });
+      n.sizes = '100vw'; n.srcset = src.split(/,\s+/).map(function (p) { p = p.trim().split(/\s+/); return abs(p[0]) + (p[1] ? ' ' + p[1] : ''); }).join(', ');
+    }).catch(function () {});
+  };
+  var link = function (e) { return e.target.closest && e.target.closest('a[href]'); };
+  document.addEventListener('mouseover', function (e) { var a = link(e); clearTimeout(wait); if (a) wait = setTimeout(function () { ahead(a); }, 60); });
+  ['touchstart', 'focusin'].forEach(function (k) { document.addEventListener(k, function (e) { var a = link(e); if (a) ahead(a); }, { passive: true }); });
+
   // ---------------------------------------------------------------- fade sections in
   var rv = $$('.rv');
   if ('IntersectionObserver' in window && !reduce) {
@@ -272,8 +305,7 @@
       k = ((k % M) + M) % M;
       if (pool[k]) return pool[k];
       var im = pool[k] = new Image(400, 500);
-      im.alt = ''; im.draggable = false; im.decoding = 'async'; im.src = photos[k].src;
-      if (im.decode) im.decode().catch(function () {});
+      im.alt = ''; im.draggable = false; im.decoding = 'async'; afterCover(function () { im.src = photos[k].src; if (im.decode) im.decode().catch(function () {}); });
       return im;
     };
     var put = function (i, im) { var old = $('img', slots[i]); if (old === im) return; if (old) btns[i].replaceChild(im, old); else btns[i].appendChild(im); };
