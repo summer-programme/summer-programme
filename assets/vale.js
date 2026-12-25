@@ -12,7 +12,8 @@
 (function () {
   var cv = document.querySelector('.ib-dzong');
   if (!cv) return;
-  var sec = cv.closest('.ib'), panel = sec.querySelector('.ib-panel'), words = cv.dataset.name ? cv.dataset.name.toUpperCase().split(cv.dataset.name.indexOf('|') > 0 ? '|' : ' ') : null;
+  var sec = cv.closest('.ib'), panel = sec.querySelector('.ib-panel'), own = cv.hasAttribute('data-sky') && sec.classList.contains('ib-full'), words = cv.dataset.name ? (own ? cv.dataset.name : cv.dataset.name.toUpperCase()).split(cv.dataset.name.indexOf('|') > 0 ? '|' : ' ') : null;
+  // own: the name is set in our own letters, those of the bar (tools/bar_letters.py), in capitals and small letters
   var head = document.querySelector('.site-head'), full = sec.classList.contains('ib-full');                  // full: the picture runs to the edges of the screen, behind the bar
   if (words) sec.classList.add('plain');                                                                     // until the name is painted, or if it cannot be, the heading itself shows
   var SPAN = +cv.dataset.span || 1960;                                                                       // how many points the land's sheet holds across, from 40: the home page's is carried on to the right (tools/dzong/extend.py)
@@ -24,7 +25,7 @@
   // The mountains' edge, as distance makes it: soft, clear in one place and lost in the haze at another, never one hard line cut
   // round the picture; and the slopes just under it take a little of the sky's own colour.
   var CREST = [
-    '  float by=smoothstep(F.w+0.06,F.w,abs(q.x/B.z-0.5)),lost=smoothstep(0.36,0.66,fbm(vec2(P.x*0.0052-T*0.024,7.3)))*(1.-0.7*by),rad=' + (cv.dataset.sky ? 'mix(1.4,3.2,lost)' : 'mix(mix(3.0,1.3,by),11.0,lost)') + ',sum=0.;for(int i=0;i<9;i++){float an=float(i)*2.4,rr=rad*sqrt(float(i)/8.);vec2 lp=l+vec2(cos(an)*rr/' + SPAN + '.,sin(an)*rr/812.);sum+=texture2D(A,clamp(lp,0.001,0.999)).a*step(0.,lp.y);}land=min(sum/9.,1.);',
+    '  float by=smoothstep(F.w+0.06,F.w,abs(q.x/B.z-0.5)),lost=smoothstep(0.36,0.66,fbm(vec2(P.x*0.0052-T*0.024,7.3)))*(1.-0.7*by),rad=' + (cv.dataset.sky ? 'mix(0.5,1.5,lost)' : 'mix(mix(3.0,1.3,by),11.0,lost)') + ',sum=0.;for(int i=0;i<9;i++){float an=float(i)*2.4,rr=rad*sqrt(float(i)/8.);vec2 lp=l+vec2(cos(an)*rr/' + SPAN + '.,sin(an)*rr/812.);sum+=texture2D(A,clamp(lp,0.001,0.999)).a*step(0.,lp.y);}land=min(sum/9.,1.);',
     '  g.rgb=mix(texture2D(A,clamp(l+vec2(0.,1.6*rad/812.),0.001,0.999)).rgb,g.rgb,smoothstep(0.9,1.,g.a*step(0.,l.y)));',
     '  float under=0.;for(int i=1;i<6;i++){float ly=l.y-float(i)*13./812.;under+=(1.-texture2D(A,vec2(clamp(l.x,0.001,0.999),clamp(ly,0.001,0.999))).a*step(0.,ly))/5.;}'
   ].join('\n');
@@ -56,7 +57,7 @@
     // pixels; V: the points in view, left edge and width; S: the sun, its place and size in points
     'uniform vec2 R;uniform float T;uniform float K;uniform vec3 O;uniform vec2 V;uniform vec3 S;',
     'uniform sampler2D A;uniform sampler2D N;uniform sampler2D D;uniform sampler2D Q;',
-    words ? 'uniform sampler2D W;uniform sampler2D L;uniform vec4 B;uniform vec4 F;' : '',                                       // the name's sheet, its box in CSS pixels, and how far it is down behind the ridge (left end, right end) and how high the mist may climb over it: about a third of a letter, so that the name can always be read
+    words ? 'uniform sampler2D W;uniform sampler2D L;uniform vec4 B;uniform vec4 F;uniform vec2 G;' : '',                                       // the name's sheet, its box in CSS pixels, and how far it is down behind the ridge (left end, right end) and how high the mist may climb over it: about a third of a letter, so that the name can always be read
     'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}',
     'const mat2 M=mat2(1.6,1.2,-1.2,1.6);',
@@ -83,6 +84,10 @@
     '  float shade=smoothstep(0.47,0.68,fbm(vec2(P.x*0.0021-T*0.0126,P.y*0.0034+4.)));n*=1.-vec3(0.30,0.25,0.18)*'+(eve?'0.62':'1.')+'*shade*smoothstep(300.,430.,P.y);n*=1.+0.10*(1.-shade)*m.r;',   // the shadows of passing clouds
     eve ? '  vec4 lc=low(P);vec4 ls=low(P+vec2(-14.,-20.)*(P.x>1150.?1.:-1.)*vec2(1.,1.));n*=1.-0.16*ls.a*(1.-lc.a);' : '',
     '  o=mix(o,n,land);',
+    own ? '  o=mix(o,letter,ink*0.95*smoothstep(G.x,G.x+0.02,b.y)*G.y);' : '',                                                 // the letters stand behind the ridge; only the tail of the g hangs over in front of it, for without it the g would read as an o
+    // a cloud on the far ridge, as it lies there on summer days: real billows (sheet Q), torn at the edge, coming and going with the wind; it stops short of the hill behind the name
+    own ? '  {float rd=texture2D(L,vec2((P.x-40.)/' + SPAN + '.,0.5)).r*255.+80.-P.y,rg=smoothstep(800.,600.,P.x);if(rg>0.){vec2 cw=vec2(P.x*0.0062-T*0.030,P.y*0.0150);float big=fbm(vec2(P.x*0.0048-T*0.026,2.7)),t=billow(vec2(P.x/640.,0.52-rd/190.)),f=fbm(cw*2.6+1.3*vec2(fbm(cw*1.7+3.),fbm(cw*1.7+9.)));'
+      + 'float body=1.-abs(rd-(big-0.5)*46.+2.)/mix(16.,54.,smoothstep(0.34,0.66,big));float ca=smoothstep(0.10,0.95,body+(t-0.5)*0.9+(f-0.5)*1.5)*rg*smoothstep(0.36,0.56,big);vec3 ck=mix(vec3(0.660,0.675,0.715),vec3(0.930,0.905,0.880),smoothstep(0.15,0.85,0.5+(t-0.5)*1.3+rd/110.));o=mix(o,ck,0.86*ca);}}' : '',
     // the mist, where it lies in the photograph: veils of it, drawn out along the valley, gather and thin as they go by
     '  vec2 mp=vec2(P.x*0.0042-T*0.029,P.y*'+(eve?'0.0210':'0.0125')+'+T*0.002+P.x*0.0010);vec2 wp=vec2(fbm(mp*0.8+vec2(-T*0.004,2.)),fbm(mp*0.8+vec2(7.-T*0.004,T*0.004)));float w=fbm(mp+1.5*wp),air=m.g*land;',
     '  float gather=smoothstep(0.50,0.80,w),thin=smoothstep(0.52,0.28,w);o=mix(o,'+(eve?'vec3(0.965,0.925,0.885),0.40':'vec3(0.965,0.890,0.815),0.62')+'*gather*smoothstep(0.04,0.60,air));o=mix(o,o*'+(eve?'vec3(0.86,0.89,0.92)':'vec3(0.80,0.85,0.92)')+',0.55*thin*smoothstep(0.15,0.80,air)*(1.-m.r));',
@@ -92,7 +97,7 @@
     // hardly shows in another, is torn into wisps, and drifts
     words ? '  float hd=texture2D(L,vec2((P.x-40.)/' + SPAN + '.,0.5)).r*255.+80.-P.y,drag=150.*(fbm(vec2(P.x*0.011-T*0.055,P.y*0.022+3.))-0.5)+0.9*hd,climb=mix(4.,mix(62.,F.y,by),smoothstep(0.24,0.74,fbm(vec2((P.x+drag)*0.0068-T*0.034,11.+P.y*0.004))));' : '',
     words ? '  vec2 tp=vec2(P.x*0.0105-T*0.055,P.y*0.024+T*0.002);float torn=fbm(tp+1.5*vec2(fbm(tp*0.7-T*0.004),fbm(tp*0.7+5.)));float low=1.-clamp(hd/climb,0.,1.);float veil=low*(2.-low)*smoothstep(-105.,-10.,hd)*smoothstep(0.44,0.86,torn+0.40*low*smoothstep(6.,mix(58.,F.y,by),climb));' : '',
-    words ? '  o=mix(o,mix(vec3(0.850,0.810,0.820),vec3(0.972,0.890,0.800),smoothstep(-60.,20.,hd)),'+(eve?'0.34':'0.86')+'*veil);' : '',
+    words ? '  o=mix(o,mix(vec3(0.850,0.810,0.820),vec3(0.972,0.890,0.800),smoothstep(-60.,20.,hd)),'+(eve?'0.10':'0.86')+'*veil);' : '',
     // printed: each tone laid in steps through the cloth\'s grain (sheet D), worn a little along the threads
     (words ? '  float calm=max(exp(-hd*hd/5000.),smoothstep(0.15,0.70,air));' : '  float calm=0.;') + '  float e=texture2D(D,gl_FragCoord.xy/512.).r,y=dot(o,vec3(0.32,0.56,0.12)),k=7.,v=y*k+e-0.5,z=(floor(v)+smoothstep(0.24,0.76,fract(v)))/k;o*=mix(1.,z/max(y,0.05),'+(eve?'0.035':'(0.30+0.26*smoothstep(0.25,0.60,y))')+'*(1.-0.62*calm));',
     '  float wear=vn(vec2(q.x*0.035,q.y*0.8))*0.5+vn(vec2(q.x*0.8,q.y*0.035)+7.)*0.5;o*=1.+(wear-0.5)*'+(eve?'0.012':'0.08')+';',
@@ -112,7 +117,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ['R', 'T', 'K', 'O', 'V', 'S', 'A', 'N', 'D', 'Q', 'W', 'L', 'B', 'F', 'Y', 'Z'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  var U = {}; ['R', 'T', 'K', 'O', 'V', 'S', 'A', 'N', 'D', 'Q', 'W', 'L', 'B', 'F', 'G', 'Y', 'Z'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.A, 0); gl.uniform1i(U.N, 1); gl.uniform1i(U.D, 2); gl.uniform1i(U.Q, 3);
 
   // The cloth's grain: chance, not a screen. A regular screen of dots beats against the pixels of the display and shows as
@@ -139,32 +144,34 @@
 
   // The photograph is measured in 2000 points across; the land's sheet holds 40 to 2000 by 100 to 912. The dzong stands about 1081,
   // its lowest corner at 837. Nothing is squeezed or stretched; very wide screens see a little past the photograph's sides.
-  var w = 0, h = 0, k = 1, wide = 0, scale = 1, sun = [0, 0, 0], cap = 0, sunk = 0, hide = [0, 0], line = 0, stands = 0, heads = 0, span = 0, W0 = 0;
+  var w = 0, h = 0, k = 1, wide = 0, scale = 1, sun = [0, 0, 0], cap = 0, tail = 0, sunk = 0, hide = [0, 0], line = 0, stands = 0, heads = 0, span = 0, W0 = 0;
   // The name's own sheet. One line on wide screens, two on tall ones, as large as the sky allows; its foot goes a little way behind
   // the highest part of the ridge it stands on (SKYLINE, in points of the photograph).
   var SKYLINE = [[40, 100], [80, 100], [120, 100], [160, 111], [200, 114], [240, 124], [280, 128], [320, 133], [360, 138], [400, 134], [440, 134], [480, 139], [520, 144], [560, 141], [600, 148], [640, 153], [680, 168], [720, 183], [760, 195], [800, 200], [840, 175], [880, 169], [920, 184], [960, 194], [1000, 200], [1040, 212], [1080, 202], [1120, 194], [1160, 192], [1200, 201], [1240, 189], [1280, 192], [1320, 182], [1360, 193], [1400, 191], [1440, 189], [1480, 190], [1520, 202], [1560, 215], [1600, 226], [1640, 237], [1680, 246], [1720, 248], [1760, 245], [1800, 249], [1840, 254], [1880, 259], [1920, 264], [1960, 267], [2000, 272], [2125, 279], [2240, 288], [2392, 286]];
   var sheet = words && document.createElement('canvas'), leaf = words && gl.createTexture();
   var side = function (W) { return full ? 0 : W < 735 ? 14 : Math.max(20, Math.min(W * 0.056, 80)); };
   var letters = function (W, H, x, y, u, tall) {
-    var c = sheet.getContext('2d'), face = 'Inter,"Helvetica Neue",Arial,sans-serif', lines = tall ? words : [words.join(' ')], track = eve ? -0.040 : -0.052, gap = 0, deep = eve && full;                                    // Inter capitals, set close; semi-bold and standing deeper behind the ridge on the home page since 24 December 2026 ("less thick", "too much above")
-    var set = function (f) { c.font = (deep ? '600 ' : '800 ') + f + 'px ' + face; };
+    // Both our letters and the Inter capitals stand a little way behind the ridge.
+    var c = sheet.getContext('2d'), face = (own ? '"Bar Letters",' : '') + 'Inter,"Helvetica Neue",Arial,sans-serif', lines = tall ? words : [words.join(' ')], track = own ? 0 : eve ? -0.040 : -0.052, gap = 0, CAP = own ? 0.8 : 0.715;
+    var set = function (f) { c.font = (own ? '500 ' : '800 ') + f + 'px ' + face; };
     var run = function (s, f) { set(f); return c.measureText(s).width + (s.length - 1) * track * f + (s.indexOf(' ') > 0 ? gap * f : 0); };
-    var room = (W - 2 * (full ? Math.min(W * 0.03, 60) : side(W))) * (tall ? (deep ? 0.62 : 0.76) : full ? (deep ? 0.50 : 0.66) : 0.71), f = room / Math.max.apply(null, lines.map(function (s) { return run(s, 100); })) * 100;
-    if (deep && !tall) f = Math.min(f, 860 / run(lines[0], 100) * 100);                                             // no wider than this on large monitors
-    if (!tall) f = Math.min(f, H * (deep ? 0.116 : 0.18));
-    var foot = deep ? (tall ? 0.13 : 0.19) : tall ? 0.12 : 0.12 - 0.10 * Math.max(0, Math.min(1, (1360 - W) / 300)), ridge, half;       // how much of the letters stands behind the highest part of the ridge under them
+    var room = (W - 2 * (full ? Math.min(W * 0.03, 60) : side(W))) * (tall ? (own ? 0.62 : 0.76) : full ? (own ? 0.47 : 0.66) : 0.71), f = room / Math.max.apply(null, lines.map(function (s) { return run(s, 100); })) * 100;
+    if (own && !tall) f = Math.min(f, 808 / run(lines[0], 100) * 100);                                             // no wider than this on large monitors
+    if (!tall) f = Math.min(f, H * (own ? 0.103 : 0.18));
+    var foot = own ? 0.15 : tall ? 0.12 : 0.12 - 0.10 * Math.max(0, Math.min(1, (1360 - W) / 300)), ridge, half;       // how much of the letters stands behind the highest part of the ridge under them
     for (var n = 0; n < 5; n++) {                                                                             // a smaller name stands on a shorter piece of the ridge: a few rounds settle it
       half = run(lines[lines.length - 1], f) / 2; ridge = 1e9; SKYLINE.forEach(function (p) { var X = x + p[0] * u; if (X > W / 2 - half && X < W / 2 + half) ridge = Math.min(ridge, y + p[1] * u); });
-      if (!tall) f = Math.min(f, deep ? Math.max(30, ridge - Math.max(66, H * 0.085)) / (1 - foot) / 0.715 : Math.max(30, ridge - Math.max(64, H * 0.092)) / 0.88 / 0.715);          // with some sky left above it, below the bar
+      if (!tall) f = Math.min(f, own ? Math.max(30, ridge - Math.max(66, H * 0.085)) / (1 - foot) / CAP : Math.max(30, ridge - Math.max(64, H * 0.092)) / 0.88 / CAP);          // with some sky left above it, below the bar
     }
     half = run(lines[lines.length - 1], f) / 2;
-    cap = f * 0.715; var base = stands = ridge + cap * foot, lead = f * 0.94, top = base - lead * (lines.length - 1) - cap * 1.25; heads = top + cap * 0.25; var high = base - top + cap * 0.4;
+    cap = f * CAP; var base = ridge + cap * foot;
+    stands = base; var lead = f * 0.94, top = base - lead * (lines.length - 1) - cap * 1.25; heads = top + cap * 0.25; var high = base - top + cap * (own ? 0.6 : 0.4);
     sheet.width = Math.round(W * k); sheet.height = Math.round(high * k);
     c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, high); c.fillStyle = '#fff'; set(f); c.textBaseline = 'alphabetic';
     // it comes straight up, every letter at the same moment: below its foot it is lost in the mist along one level line, for the ridge
     // itself lies lower on the right and would show those letters first. How far down it must begin to be wholly out of sight:
     var head = base - lead * (lines.length - 1) - cap * 1.06, rest = 0;
-    line = base + cap * 0.03; rest = line + high * 0.16 - head; hide = [rest, rest];
+    line = base + cap * (own ? 0.42 : 0.03); rest = line + high * 0.16 - head; hide = [rest, rest];
     lines.forEach(function (s, n) {                                                                           // letter by letter, for the close setting; the font's own kerning is kept
       var X = (W - run(s, f)) / 2, Y = base - top - lead * (lines.length - 1 - n);
       for (var i = 0; i < s.length; i++) c.fillText(s[i], X + c.measureText(s.slice(0, i + 1)).width - c.measureText(s[i]).width + i * track * f + (i > s.indexOf(' ') && s.indexOf(' ') > 0 ? gap * f : 0), Y);
@@ -172,8 +179,8 @@
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, leaf);
     [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (d) { gl.texParameteri(gl.TEXTURE_2D, d[0], d[1]); });
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, sheet);
-    span = half / W; W0 = tall ? 1e4 : W; gl.uniform1i(U.W, 4); gl.uniform4f(U.B, 0, top, W, high);
-    sun[0] = (W / 2 + half * 0.725 - x) / u; sun[1] = (base - cap - sun[2] * u * 0.5 - y) / u;       // the sun comes to rest on the letters
+    span = half / W; W0 = tall ? 1e4 : W; gl.uniform1i(U.W, 4); gl.uniform4f(U.B, 0, top, W, high); tail = (base - top + cap * 0.01) / high;
+    sun[0] = (W / 2 + half * 0.725 - x) / u; sun[1] = (base - cap * (own ? 0.7 : 1) - sun[2] * u * 0.5 - y) / u;       // the sun comes to rest on the letters
   };
   var size = function () {
     var r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -195,7 +202,7 @@
     if (words) letters(W, H, x, y, u, tall);
   };
   var frame = function (t, up, rise) {
-    if (words) { var low = Math.pow(1 - rise, 3), at = hide[0] * low + sunk; gl.uniform4f(U.F, at, cap * (W0 < 1300 ? 0.26 : 0.36) / scale, line, span); }
+    if (words) { var low = Math.pow(1 - rise, 3), at = hide[0] * low + sunk; gl.uniform4f(U.F, at, cap * (W0 < 1300 ? 0.26 : 0.36) / scale, line, span); if (own) gl.uniform2f(U.G, tail, Math.max(0, Math.min(1, 1.7 - at / (cap * 0.22)))); }
     gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.K, k);
     gl.uniform3f(U.S, sun[0], sun[1] + 190 * Math.pow(1 - up, 3), sun[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   var begin = function () {
@@ -260,7 +267,7 @@
       }
     };
     seat(); window.addEventListener('scroll', seat, { passive: true }); window.addEventListener('resize', seat);
-    if (document.fonts && document.fonts.load) document.fonts.load((cv.dataset.sky ? '600' : '800') + ' 80px Inter', 'SUMERPOGA').then(function () { if (cv.classList.contains('on')) { size(); if (!motion) frame(30, 1, 1); } });
+    if (document.fonts && document.fonts.load) document.fonts.load(own ? '500 80px "Bar Letters"' : (cv.dataset.sky ? '600' : '800') + ' 80px Inter', cv.dataset.name).then(function () { if (cv.classList.contains('on')) { size(); if (!motion) frame(30, 1, 1); } });
   }
   size();
   // the ridge's own line, read from the edge of the picture (SKYLINE, coarser, if it cannot be read): 512 places along, in points from 80
