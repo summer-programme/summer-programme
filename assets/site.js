@@ -40,14 +40,14 @@
   dds.forEach(function (d) {
     var b = $('.dd-btn', d), t = null, apply = d.classList.contains('dd-apply');
     var set = function (open) {
-      if (open) { closeAll(d); if (apply) { setMenu(false); if (closeSearch) closeSearch(); } }
+      if (open) { closeAll(d); if (apply) setMenu(false); if (closeSearch && (apply || wide.matches)) closeSearch(); }   // a menu takes the place of an open search
       d.classList.toggle('open', open); if (open && !apply) under(d, b);
       b.setAttribute('aria-expanded', open ? 'true' : 'false');
       sync();
     };
     // pointing at Apply has already opened it, so a click there must not shut it again
     b.addEventListener('click', function (e) { set(apply && wide.matches && e.detail ? true : !d.classList.contains('open')); });
-    d.addEventListener('mouseenter', function () { if (wide.matches) { clearTimeout(t); t = setTimeout(function () { set(true); }, 80); } });
+    d.addEventListener('mouseenter', function () { if (wide.matches) { clearTimeout(t); t = setTimeout(function () { set(true); }, head.classList.contains('search-on') ? 220 : 80); } });
     d.addEventListener('mouseleave', function () { if (wide.matches) { clearTimeout(t); t = setTimeout(function () { set(false); }, 220); } });
     d.addEventListener('focusout', function (e) { if (wide.matches && !d.contains(e.relatedTarget)) set(false); });
   });
@@ -97,7 +97,7 @@
       var a = at > 60 ? text.lastIndexOf(' ', at - 60) + 1 : 0;
       var z = text.indexOf(' ', Math.min(text.length, at + 110));
       if (z < 0) z = text.length;
-      return (a > 0 ? '…' : '') + text.slice(a, z) + (z < text.length ? '…' : '');
+      return (a > 0 ? '…' : '') + (z < text.length ? text.slice(a, z).replace(/[\s.,;:]+$/, '') + '…' : text.slice(a, z));
     };
     var find = function (q) {
       var terms = fold(q).split(/\s+/).filter(Boolean);
@@ -132,7 +132,7 @@
     };
     var isOpen = function () { return sbtn.getAttribute('aria-expanded') === 'true'; };
     var setSearch = function (open) {
-      if (open) { closeAll(); setMenu(false); load(); }
+      if (open) { closeAll(); setMenu(false); load(); find(sinput.value); }   // Escape empties the box, so the results start afresh too
       sbtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       sbtn.setAttribute('aria-label', open ? 'Close search' : 'Search');
       head.classList.toggle('search-on', open);
