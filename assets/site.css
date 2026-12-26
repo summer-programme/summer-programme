@@ -292,6 +292,10 @@ h3{font:600 1.18rem/1.3 var(--sans);letter-spacing:-.015em}
 .open-card h2{font-size:clamp(1.6rem,2.6vw,2.2rem);color:var(--cherry)}
 .open-card hr{width:1px;height:100%;min-height:80px;margin:0;border:0;background:var(--rule)}
 .open-card .go{margin-top:12px}
+/* as in the menus: a little dim under the mouse, and while it is pressed */
+.open-card .go{transition:color .25s;-webkit-tap-highlight-color:transparent}
+@media (hover:hover){ .v2 main .open-card .go:hover,.open-card .go:hover{color:#6e6e73} }
+.v2 main .open-card .go:active,.open-card .go:active{color:#6e6e73}
 @media (max-width:734px){.open-card{grid-template-columns:1fr}.open-card hr{width:100%;height:1px;min-height:0}}
 
 
@@ -590,7 +594,10 @@ h3{font:600 1.18rem/1.3 var(--sans);letter-spacing:-.015em}
 .foot-col ul{display:grid;gap:9px}
 .foot-col a{color:rgba(0,0,0,.72);font-size:13px;line-height:1.35;text-decoration:none;transition:color .2s}
 .foot-col a:hover{color:#000;text-decoration:underline;text-underline-offset:3px}
-.site-foot .legal{margin-top:clamp(28px,3.5vw,40px);padding-top:18px;border-top:1px solid rgba(0,0,0,.16);color:rgba(0,0,0,.56);font-size:12px}
+/* the line above the last row is a stroke of the brush: full in the middle, running out to a point at either end */
+.site-foot .legal::before{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:#1d1d1f;clip-path:polygon(0% 39%,12.5% 31.5%,25% 16.5%,37.5% 5.5%,50% 0.0%,62.5% 5.5%,75% 16.5%,87.5% 31.5%,100% 39%,100% 61%,87.5% 68.5%,75% 83.5%,62.5% 94.5%,50% 100.0%,37.5% 94.5%,25% 83.5%,12.5% 68.5%,0% 61%)}
+@media (max-width:734px){.site-foot .legal::before{height:2.5px}}
+.site-foot .legal{position:relative;margin-top:clamp(28px,3.5vw,40px);padding-top:19px;color:rgba(0,0,0,.56);font-size:12px}
 .site-foot :focus-visible{outline-color:var(--ink)}
 @media (max-width:980px){.foot-top{grid-template-columns:1fr;row-gap:32px}}
 @media (max-width:734px){
@@ -1596,7 +1603,7 @@ body.v2 .u-band .u-act .go{color:#fff}
 /* tiles */
 .u-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .u-tile{background:#fff;border-radius:var(--u-r);padding:clamp(26px,2.6vw,36px);min-height:220px;display:flex;flex-direction:column}
-.u-tile .ico{width:34px;height:34px;fill:none;stroke:var(--accent-ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto;padding-bottom:22px;box-sizing:content-box}
+.u-tile .ico{width:34px;height:34px;fill:none;stroke:var(--accent-ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:0;padding-bottom:22px;box-sizing:content-box}
 .u-tile h3{font:700 1.3rem/1.2 var(--sans);letter-spacing:-.02em;color:#1d1d1f;margin-top:28px}
 .u-tile p{margin-top:8px;font-size:15.5px;line-height:1.55;color:#515154}
 .u-tint .u-tile{background:#fff}
@@ -1685,7 +1692,7 @@ body.v2.p-faq .faq .a a{color:var(--ink)}
 @media (max-width:860px){
   .u-split,.u-split-text,.u-price,.u-three,.u-two{grid-template-columns:1fr}
   .u-tiles-3{grid-template-columns:1fr}
-  .u-tile{min-height:0}
+  .u-tile,.u-tiles-3 .u-tile{min-height:0}
   .u-tile .ico{margin-bottom:0;padding-bottom:0}
   .u-tile h3{margin-top:18px}
 }
@@ -2295,7 +2302,6 @@ body.p-pangbisa,body.p-pangbisa main{background:#07080b}
 .tv .tv-links{margin:0;display:flex;flex-direction:column;gap:8px}
 .tv-links a{color:var(--ink);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;padding:4px 0}
 .tv-links a:hover{text-decoration-thickness:2px}
-#care .u-tile .ico{margin-bottom:0}
 @media (max-width:860px){.tv{grid-template-columns:minmax(0,1fr)}.tv h3{margin-top:18px}
   .tv .tv-wide{grid-template-columns:minmax(0,1fr)}.tv-wide h3{margin-top:18px}.tv .tv-links{margin-top:14px}}
 .ad-spec dd .tv-links{display:flex;flex-wrap:wrap;gap:2px 28px;margin-top:8px}
@@ -2361,3 +2367,19 @@ img[style*="--lq"]{background-image:var(--lq);background-size:cover;background-r
 .site-foot{position:relative;isolation:isolate;padding-top:clamp(30px,3vw,44px);padding-bottom:22px;background:var(--mist)}
 .site-foot::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.7;background:url(grain.webp) 0 0/256px}
 .site-foot .legal{margin-top:clamp(24px,2.6vw,36px)}
+
+/* Admissions, 26 December 2026: two key dates in a row; "Coming from abroad" moved here from Support and services */
+.ad-keys{grid-template-columns:repeat(2,minmax(0,1fr));max-width:800px;gap:clamp(24px,3vw,48px)}
+.ad-keys .ico,.ad-keys-band .ad-keys .ico{width:40px;height:40px;stroke:var(--accent-ink);stroke-width:1.35;margin-bottom:16px}
+.ad-keys h3,.ad-keys-band .ad-keys h3{margin:0 0 10px;font-size:clamp(1rem,1.15vw,1.08rem);font-weight:600;letter-spacing:-.01em;color:#6e6e73}
+.ad-keys p,.ad-keys-band .ad-keys p{max-width:none;margin:0;font-size:clamp(.98rem,1.1vw,1.05rem);color:#6e6e73}
+.ad-keys b{display:block;margin-bottom:6px;font:600 clamp(1.5rem,2.3vw,2.1rem)/1.15 var(--sans);letter-spacing:-.022em;color:#1d1d1f;white-space:nowrap}
+@media (max-width:860px){.ad-keys{gap:12px}.ad-keys p,.ad-keys-band .ad-keys p{font-size:15px}}
+@media (max-width:640px){.ad-keys{grid-template-columns:1fr;gap:40px}}
+#abroad,#after{scroll-margin-top:var(--hh)}
+.ad-spec-lead{margin:16px 0 0;max-width:34ch;font-size:clamp(1rem,1.15vw,1.08rem);line-height:1.5;color:#6e6e73}
+.u-tile p a{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.u-tile p a:hover{text-decoration-thickness:2px}
+.u-tile #getting-here{scroll-margin-top:calc(var(--hh) + 260px)}
+.u-tile #abroad{scroll-margin-top:calc(var(--hh) + 260px)}
+.open-band{margin-bottom:-2px;z-index:1}   /* home: no hairline between the two blacks */
