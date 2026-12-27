@@ -8,7 +8,7 @@
   --r:6px; --hh:54px; --side:clamp(20px,4vw,48px);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-padding-top:calc(var(--hh) + 24px)}   /* the same on every computer, also in dark mode */
+html{-webkit-text-size-adjust:100%;color-scheme:light only;scroll-padding-top:calc(var(--hh) + 24px)}   /* the same on every computer, also in dark mode */
 body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.55 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0}
 fieldset{border:0;min-width:0}
