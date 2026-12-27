@@ -2383,4 +2383,4 @@ img[style*="--lq"]{background-image:var(--lq);background-size:cover;background-r
 .u-tile #getting-here{scroll-margin-top:calc(var(--hh) + 260px)}
 .u-tile #abroad{scroll-margin-top:calc(var(--hh) + 260px)}
 .open-band{margin-bottom:-2px;z-index:1}   /* home: no hairline between the two blacks */
-.tl-close>p.tl-r{text-align:left;text-wrap:pretty}   /* the story's last words are set like the rest of it */
+.tl-close>p.tl-r{text-align:center;text-wrap:balance}   /* the story's last words are centred, like the note below them */
