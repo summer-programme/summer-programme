@@ -279,6 +279,7 @@ dialog::backdrop{background:rgba(13,11,10,.82)}
 }
 @media (max-width:349px){.brand span{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media screen{.next .paper{display:none}}   /* the footer says it on screen; a printed copy has no footer */
 @media print{
   .strip,.bar,.open,.start,.nav,.draft,.after,.foot{display:none!important}
   body{background:#fff;font-size:11pt}.sheet{border:0}.sum{break-inside:avoid}
