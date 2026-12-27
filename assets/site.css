@@ -19,7 +19,7 @@
 }
 @media (max-width:980px){:root{--hh:54px}}
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-padding-top:calc(var(--hh) + 24px)}
+html{-webkit-text-size-adjust:100%;color-scheme:light only;scroll-padding-top:calc(var(--hh) + 24px)}
 body{margin:0;background:#fff;color:var(--text);font:400 17px/1.55 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{margin:0;padding:0}
 ul,ol{list-style:none}
