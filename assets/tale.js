@@ -34,7 +34,7 @@
   var desk = document.createElement('canvas'), gl = desk.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
   if (!gl) return;
   var HEAD = [
-    'precision highp float;uniform vec2 R;uniform float T,K,P,L,Q;uniform vec4 B;uniform sampler2D A,M,C,E,D,N,Z;',               // P: how far the page has been scrolled through the scene; L: 1 on a tall screen; B: the picture's corner and size in CSS pixels
+    'precision highp float;uniform vec2 R;uniform float T,K,P,L,Q;uniform vec4 B;uniform sampler2D A,M,C,E,D,N,Z,J;',               // P: how far the page has been scrolled through the scene; L: 1 on a tall screen; B: the picture's corner and size in CSS pixels
     '#define st smoothstep\n',
     'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}',
@@ -166,8 +166,13 @@
       'vec2 qs=q+so*B.z/W.x,sg=floor(qs/3.),sp=(sg+vec2(h21(sg),h21(sg+9.)))*3.;c+=vec3(.80,.86,1.)*step(.9965,h21(sg+3.))*exp(-pow(length(qs-sp)/.75,2.))*.62*st(t?.42:.30,.02,u.y+so.y/W.y)*(.55+.45*sin(T*1.1+h21(sg)*40.));',
       'vec2 k=vec2((V.x+T*4.)/1700.,(V.y-600.)/150.);if(k.y>0.&&k.y<1.){vec3 m=texture2D(D,vec2(fract(k.x),k.y)).rgb;float gp=st(.34,.62,fbm(vec2(V.x*.0050-T*.006,7.)));c=mix(c,mix(vec3(.46,.36,.50),vec3(1.,.76,.66),st(.15,.95,m.r)),m.g*gp*.80*st(1.,.5,k.y));}',
       'float sf=fbm(vec2(V.x*.0065-T*.016,V.y*.030)+.9*fbm(vec2(V.x*.0060+T*.010,V.y*.022)));c=mix(c,vec3(.96,.74,.70),.55*st(.50,.82,sf)*exp(-pow((V.y-604.)/20.,2.))*st(1500.,1750.,V.x));',
+      // Jomolhari and the mountains about it, twice as fine, over their own place in the sky
+      'if(Q>.5){vec2 j=(XB-b0-(t?vec2(613.5,1107.):vec2(1457.5,351.5)))/(t?vec2(1290.5,393.):vec2(1622.5,608.5));vec4 m=texture2D(J,clamp(j,.002,.998));c=mix(c,m.rgb,m.a*step(0.,j.x)*step(j.x,1.)*step(0.,j.y)*step(j.y,1.));',
+      // light cloud that gathers about Jomolhari in the last light, and leaves its snow clear
+      'float ms=t?1.02:1.5;vec2 mv=(XB-(t?vec2(780.,1216.):vec2(1700.,512.)))/ms;if(mv.x>-560.&&mv.y>-40.&&mv.y<300.){float s=T*2.2;vec2 n0=vec2(mv.x-s,mv.y*2.3);float e=fbm(n0*.011+vec2(3.,T*.004)),f=fbm(n0*.034-vec2(T*.010,0.)+e*2.4),b1=1.-length((mv-vec2(70.+30.*sin(T*.021),92.+10.*(e-.5)))/vec2(230.,24.)),b2=1.-length((mv-vec2(400.+30.*sin(T*.017+2.),106.+.04*mv.x))/vec2(330.,30.));',
+      'float a=max(b1*st(-.1,.5,b1),b2*st(-.1,.5,b2));a=st(.10,1.05,a*.95+(e-.42)*1.7+(f-.5)*.75)*st(0.,.30,max(b1,b2));float l=clamp(.42+(f-.42)*1.2+(e-.45)*.9-(mv.y-105.)*.010,0.,1.);c=mix(c,mix(vec3(.42,.34,.50),vec3(.95,.74,.70),l),a*.80);}}',
       // the far slope, and mist lying along it
-      'vec2 F=(wf-vec2(0.,100.))/vec2(5600.,1800.);float fa=0.;F.x=abs(F.x-.012)+.012;if(F.y>0.){vec4 l=texture2D(C,clamp(F,.001,.997));l=mix(l,vec4(.12,.14,.23,1.),st(.95,1.,F.y));fa=l.a*st(.004,.016,F.y);c=mix(c,l.rgb,fa);}',
+      'vec2 F=(wf-vec2(0.,100.))/vec2(5600.,1800.);float fa=0.;F.x=abs(F.x-.012)+.012;if(F.y>0.){vec4 l=texture2D(C,clamp(F,.001,.997),-.5);l=mix(l,vec4(.12,.14,.23,1.),st(.95,1.,F.y));fa=l.a*st(.004,.016,F.y);c=mix(c,l.rgb,fa);}',
       'float hi=0.,fl=360.*pow(max(0.,wf.x-2950.)/1000.,1.4);for(int i=0;i<2;i++){float f=float(i);vec2 z=vec2(wf.x*(.0032+.0010*f)-T*(.014+.006*f)+f*7.,(wf.y-fl)*.0150);float v=fbm(z+.9*fbm(z*1.6+vec2(T*.012,-T*.007))),yy=575.+fl+f*105.+50.*(vn(vec2(wf.x*.004+f*5.,2.))-.5);hi=1.-(1.-hi)*(1.-.52*st(.46,.80,v)*exp(-pow((wf.y-yy)/34.,2.)));}c=mix(c,mix(vec3(.66,.48,.52),vec3(.48,.49,.64),st(1500.,4200.,wf.x)),hi*fa);',
       // Ugyen Guru Lhakhang on its spur, its windows lit
       'vec2 tz=vec2(176.,144.),o=(wf-vec2(1110.,446.)+tz*vec2(.57,.54))/tz;if(o.x>0.&&o.x<1.&&o.y>0.&&o.y<1.){vec2 at=(vec2(2696.,4.)+o*vec2(500.,409.))/vec2(3200.,1200.),h=vec2(.8)*G.z/K/B.z*W.x*(500./176.)/vec2(3200.,1200.)*.5;vec4 l=.25*(texture2D(N,at+h)+texture2D(N,at-h)+texture2D(N,at+h*vec2(1.,-1.))+texture2D(N,at+h*vec2(-1.,1.)));l.rgb=mix(l.rgb,c,.55*st(.70,.98,o.y));c=mix(c,l.rgb*1.24,l.a*st(.0,.06,o.x)*st(1.,.94,o.x)*st(0.,.06,o.y));}',
@@ -175,10 +180,10 @@
       // cloud in the fold behind the village, and a deep level bank where the valley opens to the north
       'float dx=wh.x-2850.,cr=800.+(dx>0.?.00020:.00016)*dx*dx;for(int i=0;i<3;i++){float f=float(i),v2=st(.5,1.5,f);vec2 r=vec2(wh.x,wh.y-mix(cr-26.,975.+80.*(f-1.),v2));float wv=44.*(fbm(vec2(r.x*.0030+f*9.,f*3.+T*.006))-.47);vec2 e=vec2((r.x-T*(3.+2.*f)+900.*f)/(1250.+300.*f),(r.y+wv)/mix(120.,185.,v2)+.5);if(e.y>0.&&e.y<1.){vec3 m=texture2D(D,vec2(fract(e.x),e.y*.86)).rgb;float tear=fbm(vec2(r.x*.0050-T*.006+f*5.,r.y*.014+f)+.8*fbm(vec2(r.x*.012,r.y*.024-T*.008)));float al=m.g*st(.44-.14*v2,.76-.12*v2,tear)*st(1.,.45,e.y)*st(0.,.30,e.y)*mix(.85*st(1700.,2100.,wh.x),st(3560.,3900.,wh.x),v2);c=mix(c,mix(vec3(.25,.26,.38),vec3(.76,.62,.68),st(.1,.95,m.r)*(.55+.45*tear)+.08),al*.82);}}',
       // the village: read outside the test, or the sheet's smaller copies leave a flickering hairline along its cut corner
-      'vec2 H=(wh-vec2(1500.,700.))/vec2(3200.,1200.);vec4 hl=texture2D(N,clamp(H,.001,.998));if(H.x>0.&&H.x<1.&&H.y>0.&&!(H.x>.835&&H.y<.352)){vec4 l=hl;c=mix(c,l.rgb,l.a*st(.999,.93,H.x)*st(.004,.016,H.y));}',
+      'vec2 H=(wh-vec2(1500.,700.))/vec2(3200.,1200.);vec4 hl=texture2D(N,clamp(H,.001,.998),-.5);if(H.x>0.&&H.x<1.&&H.y>0.&&!(H.x>.835&&H.y<.352)){vec4 l=hl;c=mix(c,l.rgb,l.a*st(.999,.93,H.x)*st(.004,.016,H.y));}',
       'vec2 z=vec2(wh.x*.0040-T*.020,wh.y*.0190);float v=fbm(z+.8*fbm(z*1.7-T*.009));c=mix(c,vec3(.30,.35,.47),.42*st(.46,.80,v)*exp(-pow((wh.y-1215.-.05*(wh.x-3000.))/46.,2.))*st(1500.,1900.,wh.x));',
       // the campus, below the temple and to its left, where the preview carries it
-      'if(Q>.5){vec2 y=(w+(G.xy-G0)*.03-vec2(190.,444.))/vec2(2060.,1164.);vec4 l=texture2D(Z,clamp(y,.002,.998));float in_=step(0.,y.x)*step(y.x,1.)*step(0.,y.y)*step(y.y,1.);float mi=st(.42,.80,fbm(vec2(w.x*.0050-T*.017,w.y*.016)+.8*fbm(vec2(w.x*.009+T*.008,w.y*.02))));l.rgb=mix(l.rgb,vec3(.34,.38,.50),.30*mi*st(.45,1.,y.y));c=mix(c,l.rgb,l.a*in_);}',
+      'if(Q>.5){vec2 y=(w+(G.xy-G0)*.03-vec2(190.,444.))/vec2(2060.,1164.);vec4 l=texture2D(Z,clamp(y,.002,.998),-.5);float in_=step(0.,y.x)*step(y.x,1.)*step(0.,y.y)*step(y.y,1.);float mi=st(.42,.80,fbm(vec2(w.x*.0050-T*.017,w.y*.016)+.8*fbm(vec2(w.x*.009+T*.008,w.y*.02))));l.rgb=mix(l.rgb,vec3(.34,.38,.50),.30*mi*st(.45,1.,y.y));c=mix(c,l.rgb,l.a*in_);}',
       'c=mix(c,c*1.16+.004,st(.22,.40,u.y));',
       // cloud close to us, passed on the way
       'vec2 y=vec2(X.x*.0016+(G.x-G0.x)*.0010,X.y*.0040+0.);float nr=fbm(y+.8*fbm(y*1.5+T*.01));c=mix(c,vec3(.44,.42,.54),.26*st(.50,.90,nr)*st(.35,.7,u.y));',
@@ -187,7 +192,7 @@
       'c*=1.-.45*st(.90,1.03,u.y);if(Q>.5&&t)c*=1.-.92*st(.84,.97,u.y);end(c,q);}']
   };
   // The drawing program is asked for early and prepared by the browser in the background, so that scrolling never waits for it. `now`: wait for it.
-  var par = gl.getExtension('KHR_parallel_shader_compile');
+  var keen = gl.getExtension('EXT_texture_filter_anisotropic'), par = gl.getExtension('KHR_parallel_shader_compile');
   var build = function (name, now) {
     var f = FILM[name]; if (f.U !== undefined) return f; var prog = f.prog;
     if (!prog) {
@@ -197,12 +202,12 @@
     }
     if (!now && par && !gl.getProgramParameter(prog, par.COMPLETION_STATUS_KHR)) return f;
     f.U = null; if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(name + ': ' + f.sh.map(function (s) { return gl.getShaderInfoLog(s); }).join(' ')); return f; } gl.useProgram(prog);
-    f.U = {}; ['R', 'T', 'K', 'P', 'L', 'B', 'Q', 'A', 'M', 'C', 'E', 'D', 'N', 'Z'].forEach(function (n) { f.U[n] = gl.getUniformLocation(prog, n); }); ['A', 'M', 'C', 'E', 'D', 'N', 'Z'].forEach(function (n, i) { gl.uniform1i(f.U[n], i); }); return f;
+    f.U = {}; ['R', 'T', 'K', 'P', 'L', 'B', 'Q', 'A', 'M', 'C', 'E', 'D', 'N', 'Z', 'J'].forEach(function (n) { f.U[n] = gl.getUniformLocation(prog, n); }); ['A', 'M', 'C', 'E', 'D', 'N', 'Z', 'J'].forEach(function (n, i) { gl.uniform1i(f.U[n], i); }); return f;
   };
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   var draw = function (s, t) {
     var x = s.sheets; if (!x || !x.ready || !s.W) return; var f = build(s.name, s.still); if (!f.U) return;
-    var k = Math.min(Math.min(2, window.devicePixelRatio || 1), Math.max(1, Math.sqrt(3e6 / (s.W * s.H)))) * (s.slow || 1), w = Math.round(s.W * k), h = Math.round(s.H * k), U = f.U;
+    var home = s.name === 'home', k = Math.min(Math.min(home ? 3 : 2, window.devicePixelRatio || 1), Math.max(1, Math.sqrt((home ? 4.6e6 : 3e6) / (s.W * s.H)))) * (s.slow || 1), w = Math.round(s.W * k), h = Math.round(s.H * k), U = f.U;
     if (desk.width < w || desk.height < h) { desk.width = Math.max(w, desk.width); desk.height = Math.max(h, desk.height); }
     if (s.cv.width !== w || s.cv.height !== h) { s.cv.width = w; s.cv.height = h; }
     gl.useProgram(f.prog); gl.viewport(0, 0, w, h); x.tex.forEach(function (e, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, e); });
@@ -228,7 +233,7 @@
       if (s.sheets !== x) { x.tex.forEach(function (e) { gl.deleteTexture(e); }); x.tex = []; return; }                                                                  // the screen was turned meanwhile
       var t = gl.createTexture(), two = !(iw & (iw - 1)) && !(ih & (ih - 1)), kind = i === 2 || i > 4 ? gl.RGBA : gl.RGB; two = two && kind === gl.RGBA; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, two ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, kind, kind, gl.UNSIGNED_BYTE, im); if (two) gl.generateMipmap(gl.TEXTURE_2D); if (im.close) im.close(); x.tex[i] = t;
+      gl.texImage2D(gl.TEXTURE_2D, 0, kind, kind, gl.UNSIGNED_BYTE, im); if (two) { gl.generateMipmap(gl.TEXTURE_2D); if (keen) gl.texParameteri(gl.TEXTURE_2D, keen.TEXTURE_MAX_ANISOTROPY_EXT, 4); } if (im.close) im.close(); x.tex[i] = t;
       if (!--left) { x.ready = true; if (s.old) { s.old.tex.forEach(function (e) { gl.deleteTexture(e); }); s.old = null; } jobs.push(first); } }); work(); }); });
   };
   var raf = 0, last = 0, start = performance.now();

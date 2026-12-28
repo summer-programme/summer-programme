@@ -13,7 +13,7 @@
   var cv = document.querySelector('.ib-dzong');
   if (!cv) return;
   var sec = cv.closest('.ib'), panel = sec.querySelector('.ib-panel'), own = cv.hasAttribute('data-sky') && sec.classList.contains('ib-full'), words = cv.dataset.name ? (own ? cv.dataset.name : cv.dataset.name.toUpperCase()).split(cv.dataset.name.indexOf('|') > 0 ? '|' : ' ') : null;
-  // own: the name is set in our own letters, those of the bar (tools/bar_letters.py), in capitals and small letters
+  // own: the name stands in the sky, drawn from its outlines (tools/name_plain.py)
   var head = document.querySelector('.site-head'), full = sec.classList.contains('ib-full');                  // full: the picture runs to the edges of the screen, behind the bar
   if (words) sec.classList.add('plain');                                                                     // until the name is painted, or if it cannot be, the heading itself shows
   var SPAN = +cv.dataset.span || 1960;                                                                       // how many points the land's sheet holds across, from 40: the home page's is carried on to the right (tools/dzong/extend.py)
@@ -32,7 +32,7 @@
   // The home cover's sky is a photograph of an evening above the campus (tools/dzong/skylight.py). One wind
   // blows over the whole cover, from left to right: the clouds sail on for ever over the sky's own light, which stays where it is (the sheet
   // holds the two apart, and has no seam), and the mist, the low cloud and the shadows go the same way, the nearer a little the faster.
-  var eve = cv.hasAttribute('data-sky');
+  var eve = cv.hasAttribute('data-sky'), first = sec.classList.contains('ib-first');                                // first: the picture shares the first screen with the card below it, so it is lower, and gives the name a little more sky
   var EVENING = 'uniform sampler2D Y;uniform vec4 Z;vec3 evening(vec2 q){vec2 e=Z.xy+q*Z.zw;vec2 g=vec2(e.x-T*0.0036,e.y);g+=vec2(vn(g*vec2(9.,3.)+vec2(0.,T*0.008)),vn(g*vec2(9.,3.)+vec2(5.,T*0.008)))*0.008;vec3 b=texture2D(Y,vec2(clamp(e.x,0.002,0.998),(1.+clamp(e.y,0.,1.)*118.)/721.)).rgb,c=texture2D(Y,vec2(clamp(fract(g.x/0.8),0.0003,0.9997),(121.5+clamp(g.y,0.,1.)*598.)/721.)).rgb;return (b+0.04)*exp((c-0.5)*1.6)-0.04;}';
   // Low cloud in the two near corners, as it lies about the hill on summer mornings: the billows are those of a photograph (sheet Q,
   // tools/dzong/sea.py), carried slowly along; its edge is torn, thin in one place and full in another. No land is moved or hidden but there.
@@ -56,7 +56,9 @@
     // canvas size, time, canvas pixels to a CSS pixel; O: where the photograph's corner lies and the size of one of its points, in CSS
     // pixels; V: the points in view, left edge and width; S: the sun, its place and size in points
     'uniform vec2 R;uniform float T;uniform float K;uniform vec3 O;uniform vec2 V;uniform vec3 S;',
-    'uniform sampler2D A;uniform sampler2D N;uniform sampler2D D;uniform sampler2D Q;',
+    'uniform sampler2D A;uniform sampler2D N;uniform sampler2D D;uniform sampler2D Q;uniform sampler2D H;uniform vec4 J;uniform vec2 I;',
+    // the land: where a reader has zoomed in, from the finest piece of the photograph (H, its place J in the sheet); I: where the drawing begins
+    'vec4 ta(vec2 l){vec2 p=(l-J.xy)/J.zw;return J.z>0.&&p.x>=0.&&p.x<=1.&&p.y>=0.&&p.y<=1.?texture2D(H,p):texture2D(A,l);}',
     words ? 'uniform sampler2D W;uniform sampler2D L;uniform vec4 B;uniform vec4 F;' : '',                                       // the name's sheet, its box in CSS pixels, and how far it is down behind the ridge (left end, right end) and how high the mist may climb over it: about a third of a letter, so that the name can always be read
     'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
     'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}',
@@ -67,17 +69,17 @@
     '  if(c.x<0.||c.x>1.||c.y<0.||c.y>1.)return vec2(0.);if(flip>0.5)c.x=1.-c.x;return texture2D(Q,b.xy+c*b.zw).rg;}',
     eve ? EVENING : '', eve ? LOW : '',
     'void main(){',
-    '  vec2 q=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/K,P=(q-O.xy)/O.z;',
+    '  vec2 q=I+vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/K,P=(q-O.xy)/O.z;',
     // the sky
     eve ? '  vec2 s=P-S.xy;float r=length(s),near=0.;vec3 o=evening(q);o=mix(o,vec3(1.,0.905,0.730),0.42*exp(-r*r/42000.));' : ''].concat(eve ? [] : WASH).concat([
     // the sun, as in the photograph: too bright to have a colour, pale gold, its edge lost in its own light; warmer while it is low
     '  float d=r/S.z,up=smoothstep(200.,90.,S.y);vec3 sun=mix(vec3(1.,0.900,0.660),vec3(1.,0.976,0.880),up);o=mix(o,sun,0.55*exp(-max(d-0.8,0.)*1.5));o=mix(o,sun,smoothstep(1.22,0.80,d));',
     eve ? '' : CLOUDS,
-    // the name: one flat ink, as dark as the mountains at dusk, warmed where the sun is behind it, with mist about its feet
+    // the name: one flat black, the black of the page's own words, with mist about its feet
     words ? '  vec3 air0=o;vec2 b=(q-vec2(B.x,B.y+F.x))/B.zw;float ink=b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.?texture2D(W,b).r:0.;ink*=(1.-smoothstep(F.z,F.z+B.w*0.16,q.y));' : '',
-    words ? '  float ny=b.y;vec3 letter=mix(vec3(0.140,0.182,0.300),vec3(0.262,0.272,0.400),smoothstep(0.25,0.95,ny));letter+=vec3(0.36,0.17,0.02)*exp(-r*r/(S.z*S.z*9.));o=mix(o,letter,ink*0.95);' : '',
+    words ? '  o=mix(o,vec3(0.068,0.068,0.075),ink*0.98);' : '',
     // the land; beyond the photograph's edges, on very wide screens, it is carried on
-    '  vec2 l=(P-vec2(40.,100.))/vec2(' + SPAN + '.,812.);float past=max(max(-l.x,l.x-1.),0.);l.y-=past*0.34;l.x=l.x<0.?past*0.72:l.x>1.?1.-past*0.72:l.x;vec4 g=texture2D(A,clamp(l,0.001,0.999));vec3 m=texture2D(N,clamp(l,0.002,0.998)).rgb;float land=g.a*step(0.,l.y);',
+    '  vec2 l=(P-vec2(40.,100.))/vec2(' + SPAN + '.,812.);float past=max(max(-l.x,l.x-1.),0.);l.y-=past*0.34;l.x=l.x<0.?past*0.72:l.x>1.?1.-past*0.72:l.x;vec4 g=ta(clamp(l,0.001,0.999));vec3 m=texture2D(N,clamp(l,0.002,0.998)).rgb;float land=g.a*step(0.,l.y);',
     words ? CREST : '',
     words ? '  g.rgb=mix(g.rgb,mix(air0,vec3(0.800,0.735,0.750),0.45),under*'+(eve?'0.17':'(0.26+0.40*lost)')+'*(1.-0.45*by));' : '',
     '  vec3 n=g.rgb;n=mix(n,vec3(0.957,0.800,0.671),0.50*exp(-r*r/36000.)*(1.-m.r));',                                                              // its light on the nearest ridge
@@ -85,7 +87,7 @@
     eve ? '  vec4 lc=low(P);vec4 ls=low(P+vec2(-14.,-20.)*(P.x>1150.?1.:-1.)*vec2(1.,1.));n*=1.-0.16*ls.a*(1.-lc.a);' : '',
     '  o=mix(o,n,land);',
     // a cloud on the far ridge, as it lies there on summer days: real billows (sheet Q), torn at the edge, coming and going with the wind; it stops short of the hill behind the name
-    own ? '  {float rd=texture2D(L,vec2((P.x-40.)/' + SPAN + '.,0.5)).r*255.+80.-P.y,rg=smoothstep(800.,600.,P.x);if(rg>0.){vec2 cw=vec2(P.x*0.0062-T*0.030,P.y*0.0150);float big=fbm(vec2(P.x*0.0048-T*0.026,2.7)),t=billow(vec2(P.x/640.,0.52-rd/190.)),f=fbm(cw*2.6+1.3*vec2(fbm(cw*1.7+3.),fbm(cw*1.7+9.)));'
+    own ? '  {float rd=texture2D(L,vec2((P.x-40.)/' + SPAN + '.,0.5)).r*255.+80.-P.y,rg=smoothstep(' + (first ? '640.,440.' : '800.,600.') + ',P.x);if(rg>0.){vec2 cw=vec2(P.x*0.0062-T*0.030,P.y*0.0150);float big=fbm(vec2(P.x*0.0048-T*0.026,2.7)),t=billow(vec2(P.x/640.,0.52-rd/190.)),f=fbm(cw*2.6+1.3*vec2(fbm(cw*1.7+3.),fbm(cw*1.7+9.)));'
       + 'float body=1.-abs(rd-(big-0.5)*46.+2.)/mix(16.,54.,smoothstep(0.34,0.66,big));float ca=smoothstep(0.10,0.95,body+(t-0.5)*0.9+(f-0.5)*1.5)*rg*smoothstep(0.36,0.56,big);vec3 ck=mix(vec3(0.660,0.675,0.715),vec3(0.930,0.905,0.880),smoothstep(0.15,0.85,0.5+(t-0.5)*1.3+rd/110.));o=mix(o,ck,0.86*ca);}}' : '',
     // the mist, where it lies in the photograph: veils of it, drawn out along the valley, gather and thin as they go by
     '  vec2 mp=vec2(P.x*0.0042-T*0.029,P.y*'+(eve?'0.0210':'0.0125')+'+T*0.002+P.x*0.0010);vec2 wp=vec2(fbm(mp*0.8+vec2(-T*0.004,2.)),fbm(mp*0.8+vec2(7.-T*0.004,T*0.004)));float w=fbm(mp+1.5*wp),air=m.g*land;',
@@ -99,7 +101,7 @@
     words ? '  o=mix(o,mix(vec3(0.850,0.810,0.820),vec3(0.972,0.890,0.800),smoothstep(-60.,20.,hd)),'+(eve?'0.10':'0.86')+'*veil);' : '',
     // printed: each tone laid in steps through the cloth\'s grain (sheet D), worn a little along the threads
     (words ? '  float calm=max(exp(-hd*hd/5000.),smoothstep(0.15,0.70,air));' : '  float calm=0.;') + '  float e=texture2D(D,gl_FragCoord.xy/512.).r,y=dot(o,vec3(0.32,0.56,0.12)),k=7.,v=y*k+e-0.5,z=(floor(v)+smoothstep(0.24,0.76,fract(v)))/k;o*=mix(1.,z/max(y,0.05),'+(eve?'0.035':'(0.30+0.26*smoothstep(0.25,0.60,y))')+'*(1.-0.62*calm));',
-    '  float wear=vn(vec2(q.x*0.035,q.y*0.8))*0.5+vn(vec2(q.x*0.8,q.y*0.035)+7.)*0.5;o*=1.+(wear-0.5)*'+(eve?'0.012':'0.08')+';',
+    '  float wear=vn(vec2(q.x*0.035,q.y*0.8))*0.5+vn(vec2(q.x*0.8,q.y*0.035)+7.)*0.5;o*=1.+(wear-0.5)*'+(eve?'0.002':'0.08')+';',
     '  gl_FragColor=vec4(clamp(o,0.,1.),1.);',
     '}'
   ]).join('\n');
@@ -116,8 +118,8 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ['R', 'T', 'K', 'O', 'V', 'S', 'A', 'N', 'D', 'Q', 'W', 'L', 'B', 'F', 'Y', 'Z'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
-  gl.uniform1i(U.A, 0); gl.uniform1i(U.N, 1); gl.uniform1i(U.D, 2); gl.uniform1i(U.Q, 3);
+  var U = {}; ['R', 'T', 'K', 'O', 'V', 'S', 'A', 'N', 'D', 'Q', 'W', 'L', 'B', 'F', 'Y', 'Z', 'H', 'J', 'I'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  gl.uniform1i(U.A, 0); gl.uniform1i(U.N, 1); gl.uniform1i(U.D, 2); gl.uniform1i(U.Q, 3); gl.uniform1i(U.H, 7);
 
   // The cloth's grain: chance, not a screen. A regular screen of dots beats against the pixels of the display and shows as
   // little squares; here fine noise and short threads, evened out so that every tone prints true, tile without a seam.
@@ -147,63 +149,66 @@
   // The name's own sheet. One line on wide screens, two on tall ones, as large as the sky allows; its foot goes a little way behind
   // the highest part of the ridge it stands on (SKYLINE, in points of the photograph).
   var SKYLINE = [[40, 100], [80, 100], [120, 100], [160, 111], [200, 114], [240, 124], [280, 128], [320, 133], [360, 138], [400, 134], [440, 134], [480, 139], [520, 144], [560, 141], [600, 148], [640, 153], [680, 168], [720, 183], [760, 195], [800, 200], [840, 175], [880, 169], [920, 184], [960, 194], [1000, 200], [1040, 212], [1080, 202], [1120, 194], [1160, 192], [1200, 201], [1240, 189], [1280, 192], [1320, 182], [1360, 193], [1400, 191], [1440, 189], [1480, 190], [1520, 202], [1560, 215], [1600, 226], [1640, 237], [1680, 246], [1720, 248], [1760, 245], [1800, 249], [1840, 254], [1880, 259], [1920, 264], [1960, 267], [2000, 272], [2125, 279], [2240, 288], [2392, 286]];
-  var DIP = 0.03, skyline = function (X) {                                                                    // the ridge at one place: as traced from the picture, or from the list above
+  var skyline = function (X) {                                                                    // the ridge at one place: as traced from the picture, or from the list above
     if (crest) return crest[Math.max(0, Math.min(511, Math.round((X - 40) / SPAN * 512)))];
     for (var j = 1; j < SKYLINE.length - 1 && SKYLINE[j][0] < X; j++); var p = SKYLINE[j - 1], q = SKYLINE[j]; return p[1] + (q[1] - p[1]) * (X - p[0]) / (q[0] - p[0]); };
   var sheet = words && document.createElement('canvas'), leaf = words && gl.createTexture();
   var side = function (W) { return full ? 0 : W < 735 ? 14 : Math.max(20, Math.min(W * 0.056, 80)); };
-  var letters = function (W, H, x, y, u, tall) {
-    // Both our letters and the Inter capitals stand a little way behind the ridge.
-    var c = sheet.getContext('2d'), face = (own ? '"Bar Letters",' : '') + 'Inter,"Helvetica Neue",Arial,sans-serif', lines = tall ? words : [words.join(' ')], track = own ? 0 : eve ? -0.040 : -0.052, gap = 0, CAP = own ? 0.8 : 0.715;
-    var set = function (f) { c.font = (own ? '500 ' : '800 ') + f + 'px ' + face; };
-    var run = function (s, f) { set(f); return c.measureText(s).width + (s.length - 1) * track * f + (s.indexOf(' ') > 0 ? gap * f : 0); };
-    var room = (W - 2 * (full ? Math.min(W * 0.03, 60) : side(W))) * (tall ? (own ? 0.62 : 0.76) : full ? (own ? 0.47 : 0.66) : 0.71), f = room / Math.max.apply(null, lines.map(function (s) { return run(s, 100); })) * 100;
-    if (own && !tall) f = Math.min(f, 808 / run(lines[0], 100) * 100);                                             // no wider than this on large monitors
-    if (!tall) f = Math.min(f, H * (own ? 0.103 : 0.18));
-    var foot = own ? 0.15 : tall ? 0.12 : 0.12 - 0.10 * Math.max(0, Math.min(1, (1360 - W) / 300)), ridge, half;       // how much of the letters stands behind the highest part of the ridge under them
-    for (var n = 0; n < 5; n++) {                                                                             // a smaller name stands on a shorter piece of the ridge: a few rounds settle it
-      half = run(lines[lines.length - 1], f) / 2; ridge = 1e9; SKYLINE.forEach(function (p) { var X = x + p[0] * u; if (X > W / 2 - half && X < W / 2 + half) ridge = Math.min(ridge, y + p[1] * u); });
-      if (!tall) f = Math.min(f, own ? Math.max(30, ridge - Math.max(66, H * 0.085)) / (1 - foot) / CAP : Math.max(30, ridge - Math.max(64, H * 0.092)) / 0.88 / CAP);          // with some sky left above it, below the bar
-    }
-    half = run(lines[lines.length - 1], f) / 2;
-    cap = f * CAP; var base = ridge + cap * foot;
-    if (own) {                                                                                                // every letter stands behind the mountain, the g with its tail too: the name stands just high enough for the tail to be seen over the trees there, its lowest edge among them
-      var last = lines[lines.length - 1], a = last.indexOf('g'), from = (W - run(last, f)) / 2 + c.measureText(last.slice(0, a)).width, g = c.measureText('g'), sum = 0, m = 0;
-      for (var X = from; X < from + g.width; X += 2) { sum += y + skyline((X - x) / u) * u; m++; }
-      base = Math.min(base, sum / m - g.actualBoundingBoxDescent + cap * DIP);
-    }
-    stands = base; var lead = f * 0.94, top = base - lead * (lines.length - 1) - cap * 1.25; heads = top + cap * 0.25; var high = base - top + cap * (own ? 0.6 : 0.4);
-    sheet.width = Math.round(W * k); sheet.height = Math.round(high * k);
-    c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, high); c.fillStyle = '#fff'; set(f); c.textBaseline = 'alphabetic';
-    // it comes straight up, every letter at the same moment: below its foot it is lost in the mist along one level line, for the ridge
-    // itself lies lower on the right and would show those letters first. How far down it must begin to be wholly out of sight:
-    var head = base - lead * (lines.length - 1) - cap * 1.06, rest = 0;
-    line = base + cap * (own ? 0.42 : 0.03); rest = line + high * 0.16 - head; hide = [rest, rest];
-    lines.forEach(function (s, n) {                                                                           // letter by letter, for the close setting; the font's own kerning is kept
-      var X = (W - run(s, f)) / 2, Y = base - top - lead * (lines.length - 1 - n);
-      for (var i = 0; i < s.length; i++) {
-        var at = X + c.measureText(s.slice(0, i + 1)).width - c.measureText(s[i]).width + i * track * f + (i > s.indexOf(' ') && s.indexOf(' ') > 0 ? gap * f : 0); c.fillText(s[i], at, Y);
-      }
-    });
+  var NAME = [{ w: 18904, cap: 1490, top: 1520, tail: 442, g: [11354, 12390], d: 'M567 24Q398 24 273 -29Q148 -83 77 -183Q7 -283 0 -424H243Q250 -344 294 -291Q338 -239 409 -213Q481 -187 565 -187Q657 -187 729 -216Q800 -244 841 -296Q882 -348 882 -417Q882 -479 846 -519Q810 -559 748 -586Q685 -613 605 -634L432 -680Q248 -729 144 -826Q41 -922 41 -1077Q41 -1207 111 -1305Q182 -1402 302 -1456Q423 -1510 576 -1510Q731 -1510 849 -1456Q967 -1402 1034 -1307Q1101 -1213 1104 -1091H867Q856 -1191 776 -1246Q695 -1301 571 -1301Q484 -1301 419 -1273Q355 -1246 320 -1199Q286 -1152 286 -1091Q286 -1024 327 -982Q369 -939 430 -915Q491 -890 549 -875L691 -838Q767 -819 843 -787Q920 -756 983 -706Q1047 -657 1085 -585Q1124 -514 1124 -415Q1124 -286 1058 -187Q992 -88 868 -32Q743 24 567 24ZM1679 14Q1565 14 1479 -34Q1393 -83 1345 -177Q1298 -271 1298 -407V-1118H1533V-440Q1533 -322 1595 -256Q1656 -189 1763 -189Q1835 -189 1892 -221Q1949 -253 1981 -313Q2014 -374 2014 -459V-1118H2251V0H2026L2024 -275H2045Q1996 -125 1903 -56Q1810 14 1679 14ZM2467 0V-1118H2690L2697 -855H2680Q2704 -952 2754 -1014Q2804 -1076 2871 -1106Q2938 -1136 3012 -1136Q3133 -1136 3208 -1061Q3283 -985 3311 -845H3282Q3304 -940 3359 -1005Q3413 -1070 3490 -1103Q3566 -1136 3653 -1136Q3753 -1136 3833 -1093Q3914 -1050 3960 -965Q4007 -880 4007 -754V0H3772V-725Q3772 -833 3711 -883Q3651 -932 3568 -932Q3502 -932 3453 -904Q3405 -875 3379 -826Q3353 -776 3353 -710V0H3121V-738Q3121 -826 3066 -879Q3010 -932 2923 -932Q2864 -932 2813 -905Q2763 -877 2733 -823Q2702 -770 2702 -691V0ZM4224 0V-1118H4447L4454 -855H4437Q4461 -952 4511 -1014Q4561 -1076 4628 -1106Q4695 -1136 4769 -1136Q4890 -1136 4965 -1061Q5040 -985 5068 -845H5039Q5061 -940 5116 -1005Q5170 -1070 5247 -1103Q5323 -1136 5410 -1136Q5510 -1136 5590 -1093Q5670 -1050 5717 -965Q5764 -880 5764 -754V0H5529V-725Q5529 -833 5468 -883Q5408 -932 5325 -932Q5259 -932 5210 -904Q5162 -875 5136 -826Q5110 -776 5110 -710V0H4878V-738Q4878 -826 4823 -879Q4767 -932 4680 -932Q4621 -932 4570 -905Q4520 -877 4490 -823Q4459 -770 4459 -691V0ZM6467 23Q6301 23 6180 -48Q6060 -119 5995 -248Q5930 -377 5930 -552Q5930 -724 5994 -854Q6058 -985 6175 -1059Q6292 -1132 6449 -1132Q6547 -1132 6638 -1100Q6729 -1068 6800 -1000Q6871 -932 6912 -826Q6953 -719 6953 -569V-490H6053V-659H6833L6723 -606Q6723 -705 6692 -781Q6661 -856 6601 -899Q6540 -941 6450 -941Q6360 -941 6296 -898Q6232 -855 6199 -784Q6165 -712 6165 -627V-511Q6165 -400 6204 -323Q6242 -246 6310 -207Q6379 -168 6470 -168Q6530 -168 6578 -185Q6627 -202 6662 -236Q6698 -270 6716 -321L6936 -272Q6909 -184 6845 -117Q6781 -51 6685 -14Q6589 23 6467 23ZM7115 0V-1118H7343V-935H7355Q7386 -1029 7462 -1081Q7538 -1133 7635 -1133Q7657 -1133 7684 -1132Q7711 -1130 7729 -1127V-906Q7716 -910 7681 -914Q7646 -918 7611 -918Q7536 -918 7477 -886Q7418 -855 7384 -799Q7350 -743 7350 -670V0ZM8319 0V-1490H8863Q9035 -1490 9150 -1426Q9266 -1362 9324 -1252Q9382 -1142 9382 -1002Q9382 -863 9324 -752Q9265 -642 9149 -578Q9033 -515 8860 -515H8493V-719H8833Q8939 -719 9006 -755Q9072 -792 9103 -856Q9135 -921 9135 -1002Q9135 -1085 9103 -1148Q9072 -1212 9005 -1247Q8938 -1283 8831 -1283H8563V0ZM9550 0V-1118H9778V-935H9790Q9821 -1029 9897 -1081Q9973 -1133 10070 -1133Q10092 -1133 10119 -1132Q10146 -1130 10164 -1127V-906Q10151 -910 10116 -914Q10081 -918 10046 -918Q9971 -918 9912 -886Q9853 -855 9819 -799Q9785 -743 9785 -670V0ZM10712 23Q10552 23 10434 -49Q10315 -121 10250 -251Q10185 -381 10185 -553Q10185 -727 10250 -858Q10315 -988 10434 -1060Q10552 -1132 10712 -1132Q10872 -1132 10991 -1060Q11109 -988 11174 -858Q11239 -727 11239 -553Q11239 -381 11174 -251Q11109 -121 10991 -49Q10872 23 10712 23ZM10712 -173Q10809 -173 10873 -225Q10937 -276 10969 -363Q11000 -449 11000 -554Q11000 -659 10969 -746Q10937 -832 10873 -884Q10809 -936 10712 -936Q10615 -936 10551 -884Q10488 -832 10456 -746Q10425 -659 10425 -554Q10425 -449 10456 -363Q10488 -276 10551 -225Q10615 -173 10712 -173ZM11878 442Q11747 442 11650 409Q11553 375 11491 319Q11428 262 11398 192L11596 109Q11616 140 11648 175Q11681 210 11736 233Q11791 257 11877 257Q12002 257 12079 198Q12156 139 12156 14V-202H12136Q12116 -164 12080 -121Q12044 -78 11981 -47Q11918 -17 11818 -17Q11688 -17 11583 -78Q11477 -140 11416 -261Q11354 -383 11354 -562Q11354 -743 11416 -870Q11477 -998 11583 -1065Q11689 -1132 11820 -1132Q11922 -1132 11986 -1098Q12050 -1065 12088 -1018Q12125 -972 12144 -935H12159V-1118H12390V11Q12390 158 12323 254Q12256 350 12140 396Q12024 442 11878 442ZM11878 -209Q11968 -209 12030 -251Q12093 -294 12125 -374Q12157 -454 12157 -565Q12157 -675 12125 -758Q12093 -841 12031 -887Q11969 -934 11878 -934Q11785 -934 11722 -885Q11659 -836 11627 -753Q11595 -670 11595 -565Q11595 -459 11627 -378Q11659 -298 11722 -253Q11785 -209 11878 -209ZM12607 0V-1118H12835V-935H12847Q12878 -1029 12954 -1081Q13030 -1133 13127 -1133Q13149 -1133 13176 -1132Q13203 -1130 13221 -1127V-906Q13208 -910 13173 -914Q13138 -918 13103 -918Q13028 -918 12969 -886Q12910 -855 12876 -799Q12842 -743 12842 -670V0ZM13634 24Q13528 24 13443 -15Q13357 -54 13307 -129Q13258 -205 13258 -315Q13258 -410 13294 -472Q13330 -533 13392 -569Q13453 -606 13530 -624Q13606 -642 13686 -651Q13785 -663 13846 -671Q13907 -678 13937 -696Q13966 -714 13966 -752V-758Q13966 -817 13943 -859Q13919 -900 13873 -922Q13827 -944 13759 -944Q13690 -944 13639 -923Q13589 -901 13557 -868Q13525 -834 13510 -796L13290 -848Q13326 -948 13396 -1011Q13466 -1073 13560 -1102Q13653 -1132 13757 -1132Q13829 -1132 13907 -1115Q13984 -1098 14051 -1055Q14118 -1013 14160 -937Q14202 -862 14202 -744V0H13975V-154H13964Q13941 -108 13898 -68Q13854 -27 13789 -1Q13724 24 13634 24ZM13690 -159Q13777 -159 13838 -193Q13900 -227 13934 -283Q13967 -338 13967 -402V-541Q13955 -530 13922 -521Q13890 -511 13850 -504Q13809 -497 13770 -492Q13731 -486 13706 -483Q13645 -475 13596 -457Q13546 -438 13517 -404Q13488 -370 13488 -315Q13488 -264 13514 -229Q13541 -194 13586 -177Q13632 -159 13690 -159ZM14418 0V-1118H14641L14648 -855H14631Q14655 -952 14705 -1014Q14755 -1076 14822 -1106Q14889 -1136 14963 -1136Q15084 -1136 15159 -1061Q15234 -985 15262 -845H15233Q15255 -940 15310 -1005Q15364 -1070 15441 -1103Q15517 -1136 15604 -1136Q15704 -1136 15784 -1093Q15864 -1050 15911 -965Q15958 -880 15958 -754V0H15723V-725Q15723 -833 15662 -883Q15602 -932 15519 -932Q15453 -932 15404 -904Q15356 -875 15330 -826Q15304 -776 15304 -710V0H15072V-738Q15072 -826 15017 -879Q14961 -932 14874 -932Q14815 -932 14764 -905Q14714 -877 14684 -823Q14653 -770 14653 -691V0ZM16175 0V-1118H16398L16405 -855H16388Q16412 -952 16462 -1014Q16512 -1076 16579 -1106Q16646 -1136 16720 -1136Q16841 -1136 16916 -1061Q16991 -985 17019 -845H16990Q17012 -940 17067 -1005Q17121 -1070 17198 -1103Q17274 -1136 17361 -1136Q17461 -1136 17541 -1093Q17622 -1050 17668 -965Q17715 -880 17715 -754V0H17480V-725Q17480 -833 17419 -883Q17359 -932 17276 -932Q17210 -932 17161 -904Q17113 -875 17087 -826Q17061 -776 17061 -710V0H16829V-738Q16829 -826 16774 -879Q16718 -932 16631 -932Q16572 -932 16521 -905Q16471 -877 16441 -823Q16410 -770 16410 -691V0ZM18418 23Q18252 23 18131 -48Q18011 -119 17946 -248Q17881 -377 17881 -552Q17881 -724 17945 -854Q18009 -985 18126 -1059Q18243 -1132 18400 -1132Q18498 -1132 18589 -1100Q18680 -1068 18751 -1000Q18822 -932 18863 -826Q18904 -719 18904 -569V-490H18004V-659H18784L18674 -606Q18674 -705 18643 -781Q18612 -856 18552 -899Q18491 -941 18401 -941Q18311 -941 18247 -898Q18183 -855 18150 -784Q18116 -712 18116 -627V-511Q18116 -400 18155 -323Q18193 -246 18261 -207Q18330 -168 18421 -168Q18481 -168 18529 -185Q18578 -202 18613 -236Q18649 -270 18667 -321L18887 -272Q18860 -184 18796 -117Q18732 -51 18636 -14Q18540 23 18418 23Z' }, { w: 10585, cap: 1490, top: 3480, tail: 442, g: [3035, 4071], d: 'M1995 -1936Q1825 -1936 1700 -1989Q1575 -2043 1505 -2143Q1435 -2243 1428 -2384H1670Q1677 -2304 1722 -2251Q1766 -2199 1837 -2173Q1909 -2147 1993 -2147Q2085 -2147 2157 -2176Q2228 -2204 2269 -2256Q2309 -2308 2309 -2377Q2309 -2439 2274 -2479Q2238 -2519 2176 -2546Q2113 -2573 2032 -2594L1860 -2640Q1676 -2689 1572 -2786Q1469 -2882 1469 -3037Q1469 -3167 1539 -3265Q1609 -3362 1730 -3416Q1851 -3470 2004 -3470Q2159 -3470 2277 -3416Q2394 -3362 2461 -3267Q2528 -3173 2532 -3051H2295Q2284 -3151 2204 -3206Q2123 -3261 1999 -3261Q1912 -3261 1847 -3233Q1783 -3206 1748 -3159Q1714 -3112 1714 -3051Q1714 -2984 1755 -2942Q1796 -2899 1857 -2875Q1918 -2850 1976 -2835L2119 -2798Q2194 -2779 2271 -2747Q2348 -2716 2411 -2666Q2475 -2617 2513 -2545Q2552 -2474 2552 -2375Q2552 -2246 2486 -2147Q2420 -2048 2296 -1992Q2171 -1936 1995 -1936ZM3107 -1946Q2993 -1946 2907 -1994Q2821 -2043 2773 -2137Q2725 -2231 2725 -2367V-3078H2961V-2400Q2961 -2282 3023 -2216Q3084 -2149 3191 -2149Q3263 -2149 3320 -2181Q3376 -2213 3409 -2273Q3442 -2334 3442 -2419V-3078H3679V-1960H3453L3451 -2235H3472Q3424 -2085 3331 -2016Q3238 -1946 3107 -1946ZM3894 -1960V-3078H4118L4125 -2815H4108Q4132 -2912 4182 -2974Q4232 -3036 4299 -3066Q4366 -3096 4440 -3096Q4561 -3096 4636 -3021Q4711 -2945 4739 -2805H4710Q4732 -2900 4787 -2965Q4841 -3030 4918 -3063Q4994 -3096 5081 -3096Q5181 -3096 5261 -3053Q5341 -3010 5388 -2925Q5435 -2840 5435 -2714V-1960H5199V-2685Q5199 -2793 5139 -2843Q5079 -2892 4996 -2892Q4930 -2892 4881 -2864Q4833 -2835 4807 -2786Q4781 -2736 4781 -2670V-1960H4549V-2698Q4549 -2786 4493 -2839Q4438 -2892 4351 -2892Q4292 -2892 4241 -2865Q4191 -2837 4161 -2783Q4130 -2730 4130 -2651V-1960ZM5651 -1960V-3078H5875L5882 -2815H5865Q5889 -2912 5939 -2974Q5989 -3036 6056 -3066Q6123 -3096 6197 -3096Q6318 -3096 6393 -3021Q6468 -2945 6496 -2805H6467Q6489 -2900 6544 -2965Q6598 -3030 6675 -3063Q6751 -3096 6838 -3096Q6938 -3096 7018 -3053Q7098 -3010 7145 -2925Q7192 -2840 7192 -2714V-1960H6956V-2685Q6956 -2793 6896 -2843Q6836 -2892 6753 -2892Q6687 -2892 6638 -2864Q6590 -2835 6564 -2786Q6538 -2736 6538 -2670V-1960H6306V-2698Q6306 -2786 6250 -2839Q6195 -2892 6108 -2892Q6049 -2892 5998 -2865Q5948 -2837 5918 -2783Q5887 -2730 5887 -2651V-1960ZM7895 -1937Q7729 -1937 7608 -2008Q7488 -2079 7423 -2208Q7358 -2337 7358 -2512Q7358 -2684 7422 -2814Q7486 -2945 7603 -3019Q7719 -3092 7877 -3092Q7975 -3092 8066 -3060Q8156 -3028 8228 -2960Q8299 -2892 8340 -2786Q8381 -2679 8381 -2529V-2450H7480V-2619H8261L8151 -2566Q8151 -2665 8120 -2741Q8089 -2816 8029 -2859Q7968 -2901 7878 -2901Q7788 -2901 7724 -2858Q7660 -2815 7627 -2744Q7593 -2672 7593 -2587V-2471Q7593 -2360 7631 -2283Q7669 -2206 7738 -2167Q7807 -2128 7898 -2128Q7957 -2128 8006 -2145Q8055 -2162 8090 -2196Q8126 -2230 8144 -2281L8364 -2232Q8337 -2144 8273 -2077Q8209 -2011 8113 -1974Q8017 -1937 7895 -1937ZM8542 -1960V-3078H8771V-2895H8783Q8814 -2989 8890 -3041Q8966 -3093 9063 -3093Q9085 -3093 9112 -3092Q9139 -3090 9157 -3087V-2866Q9143 -2870 9109 -2874Q9074 -2878 9039 -2878Q8964 -2878 8905 -2846Q8846 -2815 8812 -2759Q8778 -2703 8778 -2630V-1960ZM0 0V-1490H543Q715 -1490 831 -1426Q946 -1362 1005 -1252Q1063 -1142 1063 -1002Q1063 -863 1004 -752Q946 -642 830 -578Q713 -515 540 -515H174V-719H513Q619 -719 686 -755Q753 -792 784 -856Q815 -921 815 -1002Q815 -1085 784 -1148Q753 -1212 686 -1247Q619 -1283 512 -1283H244V0ZM1230 0V-1118H1458V-935H1470Q1501 -1029 1577 -1081Q1654 -1133 1751 -1133Q1772 -1133 1800 -1132Q1827 -1130 1845 -1127V-906Q1831 -910 1796 -914Q1761 -918 1727 -918Q1652 -918 1593 -886Q1533 -855 1500 -799Q1466 -743 1466 -670V0ZM2392 23Q2233 23 2114 -49Q1996 -121 1931 -251Q1866 -381 1866 -553Q1866 -727 1931 -858Q1996 -988 2114 -1060Q2233 -1132 2392 -1132Q2553 -1132 2671 -1060Q2790 -988 2855 -858Q2920 -727 2920 -553Q2920 -381 2855 -251Q2790 -121 2671 -49Q2553 23 2392 23ZM2392 -173Q2490 -173 2554 -225Q2618 -276 2649 -363Q2680 -449 2680 -554Q2680 -659 2649 -746Q2618 -832 2554 -884Q2490 -936 2392 -936Q2295 -936 2232 -884Q2168 -832 2137 -746Q2106 -659 2106 -554Q2106 -449 2137 -363Q2168 -276 2232 -225Q2295 -173 2392 -173ZM3558 442Q3427 442 3330 409Q3234 375 3171 319Q3109 262 3079 192L3277 109Q3296 140 3329 175Q3362 210 3417 233Q3472 257 3558 257Q3683 257 3760 198Q3836 139 3836 14V-202H3816Q3797 -164 3761 -121Q3725 -78 3662 -47Q3598 -17 3499 -17Q3368 -17 3263 -78Q3158 -140 3096 -261Q3035 -383 3035 -562Q3035 -743 3096 -870Q3158 -998 3263 -1065Q3369 -1132 3501 -1132Q3603 -1132 3667 -1098Q3731 -1065 3768 -1018Q3805 -972 3825 -935H3840V-1118H4071V11Q4071 158 4004 254Q3937 350 3821 396Q3705 442 3558 442ZM3558 -209Q3649 -209 3711 -251Q3773 -294 3806 -374Q3838 -454 3838 -565Q3838 -675 3806 -758Q3774 -841 3712 -887Q3649 -934 3558 -934Q3465 -934 3402 -885Q3339 -836 3308 -753Q3276 -670 3276 -565Q3276 -459 3308 -378Q3340 -298 3403 -253Q3466 -209 3558 -209ZM4287 0V-1118H4515V-935H4527Q4558 -1029 4634 -1081Q4711 -1133 4808 -1133Q4829 -1133 4857 -1132Q4884 -1130 4902 -1127V-906Q4888 -910 4853 -914Q4818 -918 4784 -918Q4709 -918 4650 -886Q4590 -855 4557 -799Q4523 -743 4523 -670V0ZM5315 24Q5209 24 5123 -15Q5038 -54 4988 -129Q4938 -205 4938 -315Q4938 -410 4974 -472Q5011 -533 5072 -569Q5134 -606 5210 -624Q5287 -642 5367 -651Q5465 -663 5527 -671Q5588 -678 5617 -696Q5646 -714 5646 -752V-758Q5646 -817 5623 -859Q5600 -900 5554 -922Q5508 -944 5440 -944Q5370 -944 5320 -923Q5269 -901 5238 -868Q5206 -834 5191 -796L4970 -848Q5006 -948 5077 -1011Q5147 -1073 5240 -1102Q5334 -1132 5437 -1132Q5509 -1132 5587 -1115Q5665 -1098 5732 -1055Q5799 -1013 5841 -937Q5882 -862 5882 -744V0H5655V-154H5644Q5622 -108 5578 -68Q5535 -27 5469 -1Q5404 24 5315 24ZM5371 -159Q5457 -159 5519 -193Q5581 -227 5614 -283Q5647 -338 5647 -402V-541Q5635 -530 5603 -521Q5571 -511 5530 -504Q5489 -497 5451 -492Q5412 -486 5387 -483Q5326 -475 5276 -457Q5227 -438 5198 -404Q5169 -370 5169 -315Q5169 -264 5195 -229Q5221 -194 5267 -177Q5312 -159 5371 -159ZM6098 0V-1118H6321L6329 -855H6311Q6335 -952 6385 -1014Q6435 -1076 6503 -1106Q6570 -1136 6643 -1136Q6764 -1136 6839 -1061Q6914 -985 6942 -845H6913Q6936 -940 6990 -1005Q7045 -1070 7121 -1103Q7198 -1136 7285 -1136Q7385 -1136 7465 -1093Q7545 -1050 7592 -965Q7639 -880 7639 -754V0H7403V-725Q7403 -833 7343 -883Q7283 -932 7200 -932Q7133 -932 7085 -904Q7036 -875 7010 -826Q6984 -776 6984 -710V0H6753V-738Q6753 -826 6697 -879Q6641 -932 6555 -932Q6496 -932 6445 -905Q6394 -877 6364 -823Q6334 -770 6334 -691V0ZM7855 0V-1118H8078L8086 -855H8068Q8092 -952 8142 -1014Q8192 -1076 8260 -1106Q8327 -1136 8400 -1136Q8521 -1136 8596 -1061Q8671 -985 8699 -845H8670Q8692 -940 8747 -1005Q8802 -1070 8878 -1103Q8955 -1136 9042 -1136Q9142 -1136 9222 -1093Q9302 -1050 9349 -965Q9396 -880 9396 -754V0H9160V-725Q9160 -833 9100 -883Q9040 -932 8957 -932Q8890 -932 8842 -904Q8793 -875 8767 -826Q8741 -776 8741 -710V0H8510V-738Q8510 -826 8454 -879Q8398 -932 8312 -932Q8253 -932 8202 -905Q8151 -877 8121 -823Q8091 -770 8091 -691V0ZM10099 23Q9932 23 9812 -48Q9691 -119 9626 -248Q9562 -377 9562 -552Q9562 -724 9625 -854Q9689 -985 9806 -1059Q9923 -1132 10080 -1132Q10179 -1132 10270 -1100Q10360 -1068 10431 -1000Q10502 -932 10544 -826Q10585 -719 10585 -569V-490H9684V-659H10465L10355 -606Q10355 -705 10324 -781Q10293 -856 10232 -899Q10172 -941 10081 -941Q9991 -941 9928 -898Q9864 -855 9830 -784Q9797 -712 9797 -627V-511Q9797 -400 9835 -323Q9873 -246 9942 -207Q10011 -168 10101 -168Q10161 -168 10210 -185Q10259 -202 10294 -236Q10329 -270 10348 -321L10567 -272Q10541 -184 10477 -117Q10412 -51 10317 -14Q10221 23 10099 23Z' }];   // one line and two, as drawn in tools/name_plain.py
+  var hang = function (W, top, high, half, tall) {
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, leaf);
     [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (d) { gl.texParameteri(gl.TEXTURE_2D, d[0], d[1]); });
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, sheet);
     span = half / W; W0 = tall ? 1e4 : W; gl.uniform1i(U.W, 4); gl.uniform4f(U.B, 0, top, W, high);
-    sun[0] = (W / 2 + half * 0.725 - x) / u; sun[1] = (base - cap * (own ? 0.7 : 1) - sun[2] * u * 0.5 - y) / u;       // the sun comes to rest on the letters
   };
+  // The name is set as the site's large headings are, a little lighter, because the same weight looks heavier at this size: in the device's own type on Apple's devices, and in Inter (from its outlines) on others.
+  var typed = function (rows) {
+    var c = document.createElement('canvas').getContext('2d'), F = '540 200px -apple-system, BlinkMacSystemFont, "SF Pro Display"', put = [], W = 0, g, tail = 0, cap;
+    c.font = F; cap = c.measureText('P').actualBoundingBoxAscent;
+    if (!(cap > 100 && cap < 180)) return null;
+    var set = rows.map(function (t) {
+      var x = 0, at = [], m; for (var i = 0; i < t.length; i++) { at.push(x); x += (i + 1 < t.length ? c.measureText(t[i] + t[i + 1]).width - c.measureText(t[i + 1]).width : 0) - 7; }
+      var l = -c.measureText(t[0]).actualBoundingBoxLeft; m = at[t.length - 1] + c.measureText(t[t.length - 1]).actualBoundingBoxRight; W = Math.max(W, m - l); return { t: t, at: at, l: l, w: m - l };
+    });
+    set.forEach(function (s, n) { for (var i = 0; i < s.t.length; i++) { var x = s.at[i] - s.l + (W - s.w) / 2; put.push([s.t[i], x, (n + 1 - set.length) * 191]);
+      if (s.t[i] === 'g') { var b = c.measureText('g'); g = [x - b.actualBoundingBoxLeft, x + b.actualBoundingBoxRight]; tail = b.actualBoundingBoxDescent; } } });
+    return { w: W, cap: cap, top: cap * 1.02 + (set.length - 1) * 191, tail: tail, g: g, draw: function (c) { c.font = F; put.forEach(function (p) { c.fillText(p[0], p[1], p[2]); }); } };
+  };
+  if (words && /Mac|iP(hone|ad|od)/.test(navigator.platform)) NAME = [typed(['Summer Programme']) || NAME[0], typed(['Summer', 'Programme']) || NAME[1]];
+  // One line on wide screens, two on tall ones, resting on the mountain: its highest point covers no more than a letter's very foot.
+  var letters = function (W, H, x, y, u, tall) {
+    var c = sheet.getContext('2d'), N = NAME[tall ? 1 : 0], f, base, C, left, wide = tall ? W * (W < 600 ? 0.62 : 0.53) : Math.min(W * 0.47, 808, H * 0.95);
+    var ridge = function (a, b) { var v = 1e9; for (var i = 0; i <= 32; i++) v = Math.min(v, y + skyline((left + (a + (b - a) * i / 32) * f - x) / u) * u); return v; };
+    for (var n = 0; n < 60; n++) {                                                                            // a little smaller each time, until some sky is left above it, below the bar
+      f = wide * (1 - n * 0.0125) / N.w; C = N.cap * f; left = (W - N.w * f) / 2;
+      base = Math.min(ridge(0, N.w) + C * (W < 600 ? 0.02 : first ? 0.04 : 0.11), ridge(N.g[0], N.g[1]) - N.tail * f + C * 0.02);
+      if (base - N.top * f >= Math.max(66, Math.min(84, H * 0.085))) break;
+    }
+    var half = N.w * f / 2; cap = C;
+    stands = base; heads = base - N.top * f; var top = heads - cap * 0.25, high = base - top + cap * 0.6;
+    sheet.width = Math.round(W * k); sheet.height = Math.round(high * k);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, sheet.width, sheet.height);
+    c.setTransform(k * f, 0, 0, k * f, k * left, k * (base - top)); c.fillStyle = '#fff'; if (N.draw) N.draw(c); else c.fill(new Path2D(N.d));
+    line = base + cap * 0.42; hide[0] = hide[1] = line + high * 0.16 - heads;                                   // it comes straight up, the whole of it at the same moment, from wholly out of sight
+    hang(W, top, high, half, tall);
+    sun[0] = (W / 2 + half * 0.725 - x) / u; sun[1] = (base - cap * 0.7 - sun[2] * u * 0.5 - y) / u;                    // the sun comes to rest on the letters
+  };
+  var corner = [0, 0], ease = 1, near = 1, still = [30, 1, 1];                                                      // ease: fewer dots on a slow machine; near: how far the reader has zoomed in; still: the moment last drawn
   var size = function () {
     var r = cv.getBoundingClientRect(); if (!r.width || !r.height) return;
-    k = Math.min(Math.min(2, window.devicePixelRatio || 1), Math.max(1, Math.sqrt(5e6 / (r.width * r.height))));
-    w = Math.round(r.width * k); h = Math.round(r.height * k); cv.width = w; cv.height = h; gl.viewport(0, 0, w, h);
+    k = Math.min(Math.min(3, window.devicePixelRatio || 1), Math.max(1, Math.sqrt(5e6 / (r.width * r.height)))) * ease;
+    w = Math.round(r.width * k); h = Math.round(r.height * k); cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); seatAll(r);
+  };
+  var seatAll = function (r) {
     var W = r.width, H = r.height, tall = W / H < 1.25;
     var u = tall ? Math.max(H / 1215, W / 1500) : Math.max(W / 2500, H / 1180), foot = tall ? 902 : 868;                       // CSS pixels to a point; the photograph's last row shown
     var x = W < 1960 * u ? Math.min(-40 * u, Math.max(W - 2000 * u, W * (tall ? 0.45 : 0.53) - 1081 * u)) : (W - 1960 * u) / 2 - 40 * u, y = H - foot * u;
     if (words && !tall) {                                                                                          // a little closer, and moved to the left: the dzong stands left of the middle, the valley opens to its right, and the faculty housing lies outside the picture (only the widest screens see the last of it)
-      // Since 24 December 2026 the photograph is shown as it is and nothing is carried on past its edge: its right edge is the picture's, with sky enough left for the name.
-      if (eve) { u = Math.max(W / 2060, Math.min(W / 1580, (H - Math.max(124, H * 0.215)) / 679)); y = H - 850 * u; x = Math.min(-42 * u, W - 1998 * u); }
+      // Since 24 December 2026 the photograph is shown as it is and nothing is carried on past its edge: its right edge is the picture's, with sky enough left for the name. On the widest windows a little of it is still mirrored at the left; the trials (ib-first) do without.
+      if (eve) { u = Math.max(W / (first ? 1954 : 2060), Math.min(W / 1580, (H - Math.max(124, H * (first ? 0.265 : 0.215))) / 679)); y = H - (first ? 843 : 850) * u; x = Math.min(-42 * u, W - 1998 * u); }
       else { u = Math.max(H / 985, W / 2500, Math.min(W / (SPAN - 442), H * 0.83 / 718)); y = H - foot * u; x = Math.min(-478 * u, W * 0.37 - 1081 * u); x = Math.max(x, W - side(W) - (SPAN + 36) * u); }
     }
-    wide = SPAN * u; scale = u; gl.uniform3f(U.O, x, y, u); gl.uniform2f(U.V, -x / u, W / u);
+    wide = SPAN * u; scale = u; gl.uniform3f(U.O, x, y, u); corner = [x, y]; gl.uniform2f(U.V, -x / u, W / u);
     sun = [(W * (W < 560 ? 0.912 : tall ? 0.86 : 0.79) - x) / u, tall ? 128 : 96, Math.max(8, Math.min(17, W * 0.0105)) / u];
     if (eve) {                                                                                                     // the sky's foot just below the lowest part of the ridge; over tall screens a narrower piece of it, about its brightest clouds
       var deep = y + 292 * u, px = Math.max(deep / 316, tall ? 0 : W / 1250), wd = W / px; gl.uniform4f(U.Z, (tall ? Math.max(0, 560 - wd / 2) : 0) / 1500, (322 - deep / px) / 322, 1 / px / 1500, 1 / px / 322);
@@ -211,6 +216,7 @@
     if (words) letters(W, H, x, y, u, tall);
   };
   var frame = function (t, up, rise) {
+    still = [t, up, rise];
     if (words) {
       var ease = rise * rise * (3 - 2 * rise), at = hide[0] * Math.pow(1 - ease, 1.7) + sunk;     // off gently, and gently to rest
       gl.uniform4f(U.F, at, cap * (W0 < 1300 ? 0.26 : 0.36) / scale, line, span); }
@@ -219,12 +225,14 @@
   var begin = function () {
     size(); frame(30, motion ? 0 : 1, motion ? 0 : 1); cv.classList.add('on'); document.dispatchEvent(new Event('cover')); sharpen(); if (words) { sec.classList.remove('plain'); seat(); }
     if (!motion) { window.addEventListener('resize', function () { size(); frame(30, 1); }); return; }
-    var start = performance.now(), last = 0, raf = 0, shown = true, was = 0;
+    var start = performance.now(), last = 0, raf = 0, shown = true, was = 0, took = [];
+    hold = function (on) { if (on && !held) held = performance.now(); if (!on && held) { start += performance.now() - held; held = 0; } };
     var tick = function (now) {
       raf = 0;
-      var t = (now - start) / 1000;
+      var t = ((held || now) - start) / 1000;
       if (now - last > 31 || (words && t < 4) || sunk !== was) { last = now; was = sunk;                        // thirty times a second for the clouds; every time the screen is drawn while the letters move
-        frame(30 + t, Math.min(1, Math.max(0, (t - (words ? 1.2 : 0.6)) / 11)), Math.min(1, Math.max(0, (t + 0.6) / 3.8))); }
+        frame(30 + t, Math.min(1, Math.max(0, (t - (words ? 1.2 : 0.6)) / 11)), Math.min(1, Math.max(0, (t + 0.6) / 3.8)));
+        if (t > 4.5 && took.length < 7) { var c0 = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); took.push(performance.now() - c0); if (took.length === 7 && took.slice(1).sort(function (a, b) { return a - b; })[3] > 22 && ease > 0.5) { ease *= 0.75; took = []; size(); frame.apply(null, still); } } }
       if (shown) raf = requestAnimationFrame(tick);
     };
     window.addEventListener('resize', function () { requestAnimationFrame(size); });
@@ -241,8 +249,9 @@
     var born = performance.now();
     if (!eve || wide * k < 1900 || (navigator.connection && navigator.connection.saveData)) return;
     if (!window.createImageBitmap || !window.fetch || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 3400) return;
+    var large = wide * k > 3400 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4900 && cv.getAttribute('data-land-l');
     var way = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-    fetch(cv.getAttribute('data-land')).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, way); }).then(function (im) {      // unpacked once, away from the page's own work
+    fetch(large || cv.getAttribute('data-land')).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b, way); }).then(function (im) {      // unpacked once, away from the page's own work
       var W = im.width, H = im.height, step = 115, tex = gl.createTexture();
       var hold = function (unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); };
       hold(7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -269,6 +278,42 @@
     };
     im.src = cv.getAttribute(src);
   };
+  // Zoomed in with two fingers, the reader is shown that part of the photograph from its finest pieces (tools/dzong/sheets.py), at the
+  // screen's own sharpness: the moment is held, the part in view drawn on a sheet laid over the cover, and all goes on when they zoom out.
+  var held = 0, hold = function () {}, over = null, bits = {}, turn = 0, NX = 4, NY = 2;
+  var piece = function (c, r) {
+    var n = r + '' + c; if (bits[n]) return bits[n];
+    return bits[n] = fetch(cv.getAttribute('data-near').replace('*', n)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); });
+  };
+  var look = function () {
+    var v = window.visualViewport, r = cv.getBoundingClientRect(), z = v.scale, me = ++turn, left = 0, top = 0, e;
+    for (e = cv.parentNode; e; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }                // its place on the page itself: browsers do not agree on what a rectangle means while zoomed in
+    var vx = v.pageLeft - left, vy = v.pageTop - top, x0 = Math.max(0, vx), y0 = Math.max(0, vy), x1 = Math.min(r.width, vx + v.width), y1 = Math.min(r.height, vy + v.height);
+    if (z < 1.15 || x1 - x0 < 20 || y1 - y0 < 20) { near = 1; if (over) over.style.display = 'none'; hold(false); return; }
+    if (still[2] < 1) { setTimeout(look, 600); return; }                                                       // not while the name is coming up
+    near = z; hold(true);
+    var o = { x: corner[0], y: corner[1] }, list = [], c, q, box = function (c, q) { return [o.x + (40 + SPAN * c / NX) * scale, o.y + (100 + 812 * q / NY) * scale, SPAN / NX * scale, 812 / NY * scale]; };
+    for (q = 0; q < NY; q++) for (c = 0; c < NX; c++) { var b = box(c, q); if (b[0] < x1 && b[0] + b[2] > x0 && b[1] < y1 && b[1] + b[3] > y0) list.push([c, q, b]); }
+    Promise.all(list.map(function (p) { return piece(p[0], p[1]); })).then(function (ims) {
+      if (me !== turn) return;
+      var dots = Math.min((window.devicePixelRatio || 1) * z, Math.sqrt(6e6 / ((x1 - x0) * (y1 - y0)))), cw = Math.round((x1 - x0) * dots), ch = Math.round((y1 - y0) * dots), k0 = k;
+      if (!over) { over = document.createElement('canvas'); over.style.cssText = 'position:absolute;pointer-events:none'; cv.parentNode.insertBefore(over, cv.nextSibling); }
+      cv.width = cw; cv.height = ch; gl.viewport(0, 0, cw, ch); k = Math.min(dots, 4000 / r.width); seatAll(r); w = cw; h = ch; k = dots; gl.uniform2f(U.I, x0, y0); gl.enable(gl.SCISSOR_TEST);
+      gl.activeTexture(gl.TEXTURE7); var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (d) { gl.texParameteri(gl.TEXTURE_2D, d[0], d[1]); });
+      gl.scissor(0, 0, cw, ch); frame.apply(null, still);
+      list.forEach(function (p, i) {
+        var b = p[2], a0 = Math.round((b[0] - x0) * dots), a1 = Math.round((b[0] + b[2] - x0) * dots), c0 = Math.round((b[1] - y0) * dots), c1 = Math.round((b[1] + b[3] - y0) * dots);
+        gl.activeTexture(gl.TEXTURE7); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ims[i]);
+        gl.uniform4f(U.J, p[0] / NX, p[1] / NY, 1 / NX, 1 / NY); gl.scissor(a0, ch - c1, a1 - a0, c1 - c0); frame.apply(null, still);
+      });
+      over.width = cw; over.height = ch; over.getContext('2d').drawImage(cv, 0, 0); over.style.cssText = 'position:absolute;pointer-events:none;left:' + x0 + 'px;top:' + y0 + 'px;width:' + (x1 - x0) + 'px;height:' + (y1 - y0) + 'px';
+      gl.disable(gl.SCISSOR_TEST); gl.uniform4f(U.J, 0, 0, 0, 0); gl.uniform2f(U.I, 0, 0); gl.deleteTexture(tex); k = k0; size(); frame.apply(null, still);
+    }).catch(function () {});
+  };
+  if (eve && cv.hasAttribute('data-near') && window.visualViewport && window.createImageBitmap && window.fetch && window.Promise) {
+    var rest = 0, soon = function () { if (near === 1 && window.visualViewport.scale < 1.15) return; clearTimeout(rest); rest = setTimeout(look, 160); };
+    window.visualViewport.addEventListener('resize', soon); window.visualViewport.addEventListener('scroll', soon); window.addEventListener('scroll', soon, { passive: true });
+  }
   // without the lines (assets/frame.js) the panel is looked after here: its sides close as the page is scrolled, and the name sinks
   if (words) {
     var seat = function () {
@@ -281,7 +326,6 @@
       }
     };
     seat(); window.addEventListener('scroll', seat, { passive: true }); window.addEventListener('resize', seat);
-    if (document.fonts && document.fonts.load) document.fonts.load(own ? '500 80px "Bar Letters"' : (cv.dataset.sky ? '600' : '800') + ' 80px Inter', cv.dataset.name).then(function () { if (cv.classList.contains('on')) { size(); if (!motion) frame(30, 1, 1); } });
   }
   size();
   // the ridge's own line, read from the edge of the picture (SKYLINE, coarser, if it cannot be read): 512 places along, in points from 80
