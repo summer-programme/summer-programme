@@ -16,6 +16,7 @@
   // own: the name stands in the sky, drawn from its outlines (tools/name_plain.py)
   var head = document.querySelector('.site-head'), full = sec.classList.contains('ib-full');                  // full: the picture runs to the edges of the screen, behind the bar
   if (words) sec.classList.add('plain');                                                                     // until the name is painted, or if it cannot be, the heading itself shows
+  var early = +cv.dataset.high && window.coverLand, one = +cv.dataset.high || 0, HIGH = one || 812;                                                        // one: the land is a single photograph, whole (tools/dzong/one.py), and how many points high its sheet is
   var SPAN = +cv.dataset.span || 1960;                                                                       // how many points the land's sheet holds across, from 40: the home page's is carried on to the right (tools/dzong/extend.py)
   var gl = cv.getContext('webgl', { antialias: false, alpha: false });
   if (!gl) sec.classList.add('flat');                                                                        // no moving picture here: the still valley shows
@@ -25,9 +26,9 @@
   // The mountains' edge, as distance makes it: soft, clear in one place and lost in the haze at another, never one hard line cut
   // round the picture; and the slopes just under it take a little of the sky's own colour.
   var CREST = [
-    '  float by=smoothstep(F.w+0.06,F.w,abs(q.x/B.z-0.5)),lost=smoothstep(0.36,0.66,fbm(vec2(P.x*0.0052-T*0.024,7.3)))*(1.-0.7*by),rad=' + (cv.dataset.sky ? 'mix(0.5,1.5,lost)' : 'mix(mix(3.0,1.3,by),11.0,lost)') + ',sum=0.;for(int i=0;i<9;i++){float an=float(i)*2.4,rr=rad*sqrt(float(i)/8.);vec2 lp=l+vec2(cos(an)*rr/' + SPAN + '.,sin(an)*rr/812.);sum+=texture2D(A,clamp(lp,0.001,0.999)).a*step(0.,lp.y);}land=min(sum/9.,1.);',
-    '  g.rgb=mix(texture2D(A,clamp(l+vec2(0.,1.6*rad/812.),0.001,0.999)).rgb,g.rgb,smoothstep(0.9,1.,g.a*step(0.,l.y)));',
-    '  float under=0.;for(int i=1;i<6;i++){float ly=l.y-float(i)*13./812.;under+=(1.-texture2D(A,vec2(clamp(l.x,0.001,0.999),clamp(ly,0.001,0.999))).a*step(0.,ly))/5.;}'
+    '  float by=smoothstep(F.w+0.06,F.w,abs(q.x/B.z-0.5)),lost=smoothstep(0.36,0.66,fbm(vec2(P.x*0.0052-T*0.024,7.3)))*(1.-0.7*by),rad=' + (cv.dataset.sky ? 'mix(0.5,1.5,lost)' : 'mix(mix(3.0,1.3,by),11.0,lost)') + ',sum=0.;for(int i=0;i<9;i++){float an=float(i)*2.4,rr=rad*sqrt(float(i)/8.);vec2 lp=l+vec2(cos(an)*rr/' + SPAN + '.,sin(an)*rr/' + HIGH + '.);sum+=texture2D(A,clamp(lp,0.001,0.999)).a*step(0.,lp.y);}land=min(sum/9.,1.);',
+    '  g.rgb=mix(texture2D(A,clamp(l+vec2(0.,1.6*rad/' + HIGH + '.),0.001,0.999)).rgb,g.rgb,smoothstep(0.9,1.,g.a*step(0.,l.y)));',
+    '  float under=0.;for(int i=1;i<6;i++){float ly=l.y-float(i)*13./' + HIGH + '.;under+=(1.-texture2D(A,vec2(clamp(l.x,0.001,0.999),clamp(ly,0.001,0.999))).a*step(0.,ly))/5.;}'
   ].join('\n');
   // The home cover's sky is a photograph of an evening above the campus (tools/dzong/skylight.py). One wind
   // blows over the whole cover, from left to right: the clouds sail on for ever over the sky's own light, which stays where it is (the sheet
@@ -56,7 +57,7 @@
     // canvas size, time, canvas pixels to a CSS pixel; O: where the photograph's corner lies and the size of one of its points, in CSS
     // pixels; V: the points in view, left edge and width; S: the sun, its place and size in points
     'uniform vec2 R;uniform float T;uniform float K;uniform vec3 O;uniform vec2 V;uniform vec3 S;',
-    'uniform sampler2D A;uniform sampler2D N;uniform sampler2D D;uniform sampler2D Q;uniform sampler2D H;uniform vec4 J;uniform vec2 I;',
+    'uniform sampler2D A;uniform sampler2D N;uniform sampler2D D;uniform sampler2D Q;uniform sampler2D H;uniform vec4 J;uniform vec2 I;uniform float E;',
     // the land: where a reader has zoomed in, from the finest piece of the photograph (H, its place J in the sheet); I: where the drawing begins
     'vec4 ta(vec2 l){vec2 p=(l-J.xy)/J.zw;return J.z>0.&&p.x>=0.&&p.x<=1.&&p.y>=0.&&p.y<=1.?texture2D(H,p):texture2D(A,l);}',
     words ? 'uniform sampler2D W;uniform sampler2D L;uniform vec4 B;uniform vec4 F;' : '',                                       // the name's sheet, its box in CSS pixels, and how far it is down behind the ridge (left end, right end) and how high the mist may climb over it: about a third of a letter, so that the name can always be read
@@ -79,15 +80,15 @@
     words ? '  vec3 air0=o;vec2 b=(q-vec2(B.x,B.y+F.x))/B.zw;float ink=b.x>0.&&b.x<1.&&b.y>0.&&b.y<1.?texture2D(W,b).r:0.;ink*=(1.-smoothstep(F.z,F.z+B.w*0.16,q.y));' : '',
     words ? '  o=mix(o,vec3(0.068,0.068,0.075),ink*0.98);' : '',
     // the land; beyond the photograph's edges, on very wide screens, it is carried on
-    '  vec2 l=(P-vec2(40.,100.))/vec2(' + SPAN + '.,812.);float past=max(max(-l.x,l.x-1.),0.);l.y-=past*0.34;l.x=l.x<0.?past*0.72:l.x>1.?1.-past*0.72:l.x;vec4 g=ta(clamp(l,0.001,0.999));vec3 m=texture2D(N,clamp(l,0.002,0.998)).rgb;float land=g.a*step(0.,l.y);',
+    '  vec2 l=(P-vec2(40.,100.))/vec2(' + SPAN + '.,' + HIGH + '.);float past=max(max(-l.x,l.x-1.),0.);l.y-=past*0.34;l.x=l.x<0.?past*0.72:l.x>1.?1.-past*0.72:l.x;vec4 g=ta(clamp(l,0.001,0.999));vec3 m=texture2D(N,clamp(l,0.002,0.998)).rgb;float land=g.a*step(0.,l.y);',
     words ? CREST : '',
     words ? '  g.rgb=mix(g.rgb,mix(air0,vec3(0.800,0.735,0.750),0.45),under*'+(eve?'0.17':'(0.26+0.40*lost)')+'*(1.-0.45*by));' : '',
     '  vec3 n=g.rgb;n=mix(n,vec3(0.957,0.800,0.671),0.50*exp(-r*r/36000.)*(1.-m.r));',                                                              // its light on the nearest ridge
     '  float shade=smoothstep(0.47,0.68,fbm(vec2(P.x*0.0021-T*0.0126,P.y*0.0034+4.)));n*=1.-vec3(0.30,0.25,0.18)*'+(eve?'0.62':'1.')+'*shade*smoothstep(300.,430.,P.y);n*=1.+0.10*(1.-shade)*m.r;',   // the shadows of passing clouds
-    eve ? '  vec4 lc=low(P);vec4 ls=low(P+vec2(-14.,-20.)*(P.x>1150.?1.:-1.)*vec2(1.,1.));n*=1.-0.16*ls.a*(1.-lc.a);' : '',
+    eve ? '  ' + (one ? 'vec2 pc=P-vec2(mix(-105.,-10.,step(1150.,P.x)),E);if(V.y<1250.)pc=P+vec2(P.x<V.x+V.y*0.5?395.-V.x:1795.-V.x-V.y,-E-28.);' : 'vec2 pc=P;') + 'vec4 lc=low(pc);vec4 ls=low(pc+vec2(-14.,-20.)*(pc.x>1150.?1.:-1.)*vec2(1.,1.));n*=1.-0.16*ls.a*(1.-lc.a);' : '',
     '  o=mix(o,n,land);',
     // a cloud on the far ridge, as it lies there on summer days: real billows (sheet Q), torn at the edge, coming and going with the wind; it stops short of the hill behind the name
-    own ? '  {float rd=texture2D(L,vec2((P.x-40.)/' + SPAN + '.,0.5)).r*255.+80.-P.y,rg=smoothstep(' + (first ? '640.,440.' : '800.,600.') + ',P.x);if(rg>0.){vec2 cw=vec2(P.x*0.0062-T*0.030,P.y*0.0150);float big=fbm(vec2(P.x*0.0048-T*0.026,2.7)),t=billow(vec2(P.x/640.,0.52-rd/190.)),f=fbm(cw*2.6+1.3*vec2(fbm(cw*1.7+3.),fbm(cw*1.7+9.)));'
+    own ? '  {float rd=texture2D(L,vec2((P.x-40.)/' + SPAN + '.,0.5)).r*255.+80.-P.y,rg=smoothstep(' + (one ? '640.,430.' : first ? '640.,440.' : '800.,600.') + ',P.x);if(rg>0.){vec2 cw=vec2(P.x*0.0062-T*0.030,P.y*0.0150);float big=fbm(vec2(P.x*0.0048-T*0.026,2.7)),t=billow(vec2(P.x/640.,0.52-rd/190.)),f=fbm(cw*2.6+1.3*vec2(fbm(cw*1.7+3.),fbm(cw*1.7+9.)));'
       + 'float body=1.-abs(rd-(big-0.5)*46.+2.)/mix(16.,54.,smoothstep(0.34,0.66,big));float ca=smoothstep(0.10,0.95,body+(t-0.5)*0.9+(f-0.5)*1.5)*rg*smoothstep(0.36,0.56,big);vec3 ck=mix(vec3(0.660,0.675,0.715),vec3(0.930,0.905,0.880),smoothstep(0.15,0.85,0.5+(t-0.5)*1.3+rd/110.));o=mix(o,ck,0.86*ca);}}' : '',
     // the mist, where it lies in the photograph: veils of it, drawn out along the valley, gather and thin as they go by
     '  vec2 mp=vec2(P.x*0.0042-T*0.029,P.y*'+(eve?'0.0210':'0.0125')+'+T*0.002+P.x*0.0010);vec2 wp=vec2(fbm(mp*0.8+vec2(-T*0.004,2.)),fbm(mp*0.8+vec2(7.-T*0.004,T*0.004)));float w=fbm(mp+1.5*wp),air=m.g*land;',
@@ -118,7 +119,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; ['R', 'T', 'K', 'O', 'V', 'S', 'A', 'N', 'D', 'Q', 'W', 'L', 'B', 'F', 'Y', 'Z', 'H', 'J', 'I'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+  var U = {}; ['R', 'T', 'K', 'O', 'V', 'S', 'A', 'N', 'D', 'Q', 'W', 'L', 'B', 'F', 'Y', 'Z', 'H', 'J', 'I', 'E'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
   gl.uniform1i(U.A, 0); gl.uniform1i(U.N, 1); gl.uniform1i(U.D, 2); gl.uniform1i(U.Q, 3); gl.uniform1i(U.H, 7);
 
   // The cloth's grain: chance, not a screen. A regular screen of dots beats against the pixels of the display and shows as
@@ -177,13 +178,14 @@
   if (words && /Mac|iP(hone|ad|od)/.test(navigator.platform)) NAME = [typed(['Summer Programme']) || NAME[0], typed(['Summer', 'Programme']) || NAME[1]];
   // One line on wide screens, two on tall ones, resting on the mountain: its highest point covers no more than a letter's very foot.
   var letters = function (W, H, x, y, u, tall) {
-    var c = sheet.getContext('2d'), N = NAME[tall ? 1 : 0], f, base, C, left, wide = tall ? W * (W < 600 ? 0.62 : 0.53) : Math.min(W * 0.47, 808, H * 0.95);
+    var c = sheet.getContext('2d'), N = NAME[tall ? 1 : 0], f, base, C, left, wide = tall ? W * (W < 600 ? 0.62 : 0.53) : Math.min(W * (one ? 0.413 : 0.47), 808, H * 0.95);
     var ridge = function (a, b) { var v = 1e9; for (var i = 0; i <= 32; i++) v = Math.min(v, y + skyline((left + (a + (b - a) * i / 32) * f - x) / u) * u); return v; };
     for (var n = 0; n < 60; n++) {                                                                            // a little smaller each time, until some sky is left above it, below the bar
       f = wide * (1 - n * 0.0125) / N.w; C = N.cap * f; left = (W - N.w * f) / 2;
-      base = Math.min(ridge(0, N.w) + C * (W < 600 ? 0.02 : first ? 0.04 : 0.11), ridge(N.g[0], N.g[1]) - N.tail * f + C * 0.02);
+      base = Math.min(ridge(0, N.w) + C * (one ? 0.01 : W < 600 ? 0.02 : first ? 0.04 : 0.11), ridge(N.g[0], N.g[1]) - N.tail * f + C * (one ? 0.01 : 0.02));
       if (base - N.top * f >= Math.max(66, Math.min(84, H * 0.085))) break;
     }
+    if (one) base += C * (tall ? 0.1 : 0.12);      // on Home the foot of the name goes a little behind the mountain, at the same size
     var half = N.w * f / 2; cap = C;
     stands = base; heads = base - N.top * f; var top = heads - cap * 0.25, high = base - top + cap * 0.6;
     sheet.width = Math.round(W * k); sheet.height = Math.round(high * k);
@@ -208,6 +210,11 @@
       if (eve) { u = Math.max(W / (first ? 1954 : 2060), Math.min(W / 1580, (H - Math.max(124, H * (first ? 0.265 : 0.215))) / 679)); y = H - (first ? 843 : 850) * u; x = Math.min(-42 * u, W - 1998 * u); }
       else { u = Math.max(H / 985, W / 2500, Math.min(W / (SPAN - 442), H * 0.83 / 718)); y = H - foot * u; x = Math.min(-478 * u, W * 0.37 - 1081 * u); x = Math.max(x, W - side(W) - (SPAN + 36) * u); }
     }
+    if (one) {                                                                                                      // the whole photograph: on wide screens its full width, on tall ones the campus and what lies about it; the ridge just low enough for the name, the dzong whole
+      if (tall) { u = Math.max(Math.min(W / 800, H / 1290), H * 0.74 / 1110); y = Math.max(H - (96 + HIGH) * u, H * 0.30 - 167 * u); x = Math.max(W - 2000 * u, Math.min(-40 * u, W / 2 - 1047 * u)); }
+      else { u = W / 1960; x = -40 * u; y = Math.max(H - 1040 * u, Math.max(66, Math.min(84, H * 0.085)) + Math.min(W * 0.47, 808, H * 0.95) * 0.082 - 167 * u); }
+    }
+    gl.uniform1f(U.E, one ? (H - y) / u - 850 : 0);                                                                // the low cloud lies in the picture's lower corners, wherever its foot is
     wide = SPAN * u; scale = u; gl.uniform3f(U.O, x, y, u); corner = [x, y]; gl.uniform2f(U.V, -x / u, W / u);
     sun = [(W * (W < 560 ? 0.912 : tall ? 0.86 : 0.79) - x) / u, tall ? 128 : 96, Math.max(8, Math.min(17, W * 0.0105)) / u];
     if (eve) {                                                                                                     // the sky's foot just below the lowest part of the ridge; over tall screens a narrower piece of it, about its brightest clouds
@@ -222,8 +229,9 @@
       gl.uniform4f(U.F, at, cap * (W0 < 1300 ? 0.26 : 0.36) / scale, line, span); }
     gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.K, k);
     gl.uniform3f(U.S, sun[0], sun[1] + 190 * Math.pow(1 - up, 3), sun[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  var sharp = false;
   var begin = function () {
-    size(); frame(30, motion ? 0 : 1, motion ? 0 : 1); cv.classList.add('on'); document.dispatchEvent(new Event('cover')); sharpen(); if (words) { sec.classList.remove('plain'); seat(); }
+    size(); frame(30, motion ? 0 : 1, motion ? 0 : 1); cv.classList.add('on'); if (!early || sharp) document.dispatchEvent(new Event('cover')); sharpen(); if (words) { sec.classList.remove('plain'); seat(); }
     if (!motion) { window.addEventListener('resize', function () { size(); frame(30, 1); }); return; }
     var start = performance.now(), last = 0, raf = 0, shown = true, was = 0, took = [];
     hold = function (on) { if (on && !held) held = performance.now(); if (!on && held) { start += performance.now() - held; held = 0; } };
@@ -247,7 +255,7 @@
   // at a time, one to a frame, so that nothing on the screen waits for it.
   var sharpen = function () {
     var born = performance.now();
-    if (!eve || wide * k < 1900 || (navigator.connection && navigator.connection.saveData)) return;
+    if (early || !eve || wide * k < 1900 || (navigator.connection && navigator.connection.saveData)) return;
     if (!window.createImageBitmap || !window.fetch || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 3400) return;
     var large = wide * k > 3400 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4900 && cv.getAttribute('data-land-l');
     var way = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
@@ -267,16 +275,16 @@
   };
   var fetchPlate = function (i, src, then) {
     var im = new Image();
-    im.onload = function () {
+    im.onload = function () { plate(i, im); then(); };
+    im.src = cv.getAttribute(src);
+  };
+  var plate = function (i, im) {
       i = [0, 1, 3, 6][i]; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (d) { gl.texParameteri(gl.TEXTURE_2D, d[0], d[1]); });
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
       if (words && !i) { trace(im); gl.activeTexture(gl.TEXTURE0); }
       var kind = i ? gl.RGB : gl.RGBA;                                                                // the land is cut out along its skyline
       gl.texImage2D(gl.TEXTURE_2D, 0, kind, kind, gl.UNSIGNED_BYTE, im);
-      then();
-    };
-    im.src = cv.getAttribute(src);
   };
   // Zoomed in with two fingers, the reader is shown that part of the photograph from its finest pieces (tools/dzong/sheets.py), at the
   // screen's own sharpness: the moment is held, the part in view drawn on a sheet laid over the cover, and all goes on when they zoom out.
@@ -285,6 +293,11 @@
     var n = r + '' + c; if (bits[n]) return bits[n];
     return bits[n] = fetch(cv.getAttribute('data-near').replace('*', n)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); });
   };
+  var ahead = function () {                                                                                     // the pieces in view are asked for while the fingers still move
+    var v = window.visualViewport, left = 0, top = 0, e, c, q; for (e = cv.parentNode; e; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }
+    var vx = v.pageLeft - left, vy = v.pageTop - top, r = cv.getBoundingClientRect(); if (vy > r.height || vy + v.height < 0) return;
+    for (q = 0; q < NY; q++) for (c = 0; c < NX; c++) { var a = corner[0] + (40 + SPAN * c / NX) * scale, b = corner[1] + (100 + HIGH * q / NY) * scale; if (a < vx + v.width && a + SPAN / NX * scale > vx && b < vy + v.height && b + HIGH / NY * scale > vy) piece(c, q); }
+  };
   var look = function () {
     var v = window.visualViewport, r = cv.getBoundingClientRect(), z = v.scale, me = ++turn, left = 0, top = 0, e;
     for (e = cv.parentNode; e; e = e.offsetParent) { left += e.offsetLeft; top += e.offsetTop; }                // its place on the page itself: browsers do not agree on what a rectangle means while zoomed in
@@ -292,7 +305,7 @@
     if (z < 1.15 || x1 - x0 < 20 || y1 - y0 < 20) { near = 1; if (over) over.style.display = 'none'; hold(false); return; }
     if (still[2] < 1) { setTimeout(look, 600); return; }                                                       // not while the name is coming up
     near = z; hold(true);
-    var o = { x: corner[0], y: corner[1] }, list = [], c, q, box = function (c, q) { return [o.x + (40 + SPAN * c / NX) * scale, o.y + (100 + 812 * q / NY) * scale, SPAN / NX * scale, 812 / NY * scale]; };
+    var o = { x: corner[0], y: corner[1] }, list = [], c, q, box = function (c, q) { return [o.x + (40 + SPAN * c / NX) * scale, o.y + (100 + HIGH * q / NY) * scale, SPAN / NX * scale, HIGH / NY * scale]; };
     for (q = 0; q < NY; q++) for (c = 0; c < NX; c++) { var b = box(c, q); if (b[0] < x1 && b[0] + b[2] > x0 && b[1] < y1 && b[1] + b[3] > y0) list.push([c, q, b]); }
     Promise.all(list.map(function (p) { return piece(p[0], p[1]); })).then(function (ims) {
       if (me !== turn) return;
@@ -311,7 +324,7 @@
     }).catch(function () {});
   };
   if (eve && cv.hasAttribute('data-near') && window.visualViewport && window.createImageBitmap && window.fetch && window.Promise) {
-    var rest = 0, soon = function () { if (near === 1 && window.visualViewport.scale < 1.15) return; clearTimeout(rest); rest = setTimeout(look, 160); };
+    var rest = 0, soon = function () { if (near === 1 && window.visualViewport.scale < 1.15) return; if (still[2] === 1) ahead(); clearTimeout(rest); rest = setTimeout(look, 160); };
     window.visualViewport.addEventListener('resize', soon); window.visualViewport.addEventListener('scroll', soon); window.addEventListener('scroll', soon, { passive: true });
   }
   // without the lines (assets/frame.js) the panel is looked after here: its sides close as the page is scrolled, and the name sinks
@@ -332,7 +345,7 @@
   var trace = function (im) {
     var n = 512, line = new Float32Array(n), out = new Uint8Array(n), i, j;
     try {
-      var c = document.createElement('canvas'), rows = 203; c.width = n; c.height = rows; var x = c.getContext('2d'); x.drawImage(im, 0, 0, n, rows); var d = x.getImageData(0, 0, n, rows).data;
+      var c = document.createElement('canvas'), rows = Math.round(HIGH / 4); c.width = n; c.height = rows; var x = c.getContext('2d'); x.drawImage(im, 0, 0, n, rows); var d = x.getImageData(0, 0, n, rows).data;
       for (i = 0; i < n; i++) { for (j = 0; j < rows - 1 && d[(j * n + i) * 4 + 3] < 128; j++); line[i] = 100 + j * 4; }
     } catch (e) { for (i = 0; i < n; i++) { var X = 40 + i / n * SPAN; for (j = 1; j < SKYLINE.length - 1 && SKYLINE[j][0] < X; j++); var p = SKYLINE[j - 1], q = SKYLINE[j]; line[i] = p[1] + (q[1] - p[1]) * (X - p[0]) / (q[0] - p[0]); } }
     crest = line;
@@ -343,6 +356,27 @@
   };
   var sheets = 0;
   if (eve) gl.uniform1i(U.Y, 6);
+  // The one photograph, in the size this screen needs, was asked for in the page's own head, before anything else (tools/build_pages.py): the cover opens with it.
+  // Only where it is still on its way after a second and a half does the cover open with a small soft one, and the sharp one takes its place the moment it is here.
+  if (early) {
+    var way = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, others = 0, laid = 0, has = 0, begun = false;
+    var ready = function () { if (begun || others < 3 || !laid) return; begun = true; begin(); };
+    var picture = function (u) { return new Promise(function (yes, no) { var im = new Image(); im.onload = function () { yes(im); }; im.onerror = no; im.src = u; }); };
+    var open = function (e) { return e.got.then(function (b) { return createImageBitmap(b, way); }).catch(function () { return picture(e.url); }).then(function (im) { if (Math.max(im.width, im.height) > gl.getParameter(gl.MAX_TEXTURE_SIZE)) throw 0; return im; }); };
+    var over_ = function (im) {                                                                                 // laid over the soft one a strip to a frame, and shown when it is whole
+      var W = im.width, H = im.height, step = 256, tex = gl.createTexture(), hold = function (unit) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); };
+      hold(7); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(function (d) { gl.texParameteri(gl.TEXTURE_2D, d[0], d[1]); });
+      var lay = function (y) { if (y >= H) { hold(0); if (im.close) im.close(); if (!motion) frame(30, 1, 1); return; }
+        createImageBitmap(im, 0, y, W, Math.min(step, H - y), way).then(function (s) { requestAnimationFrame(function () { hold(7); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, s); if (s.close) s.close(); lay(y + step); }); }, function () {}); };
+      lay(0);
+    };
+    var take = function (e) { return open(e).then(function (im) { if (e.w <= has) return; has = e.w; sharp = true; if (!begun) { plate(0, im); if (im.close) im.close(); laid = 2; ready(); } else { over_(im); document.dispatchEvent(new Event('cover')); } }); };       // the photographs further down the page are fetched only after it
+    ['data-air', 'data-clouds', 'data-sky'].forEach(function (src, i) { fetchPlate(i + 1, src, function () { others++; ready(); }); });
+    var soft = picture(cv.getAttribute('data-first')), softly = function () { soft.then(function (im) { if (laid) return; plate(0, im); laid = 1; ready(); }); };
+    take(early).catch(softly); setTimeout(softly, Math.max(0, 1500 - performance.now()));
+    var wider = 0; window.addEventListener('resize', function () { clearTimeout(wider); wider = setTimeout(function () { if (window.coverPick()[0] > has) take(window.coverAsk()).catch(function () {}); }, 400); });      // the window is made larger: a larger picture
+    return;
+  }
   var need = [eve || wide * k < 1900 ? 'data-land-m' : 'data-land', 'data-air'].concat(['data-clouds']);
   need.concat(eve ? ['data-sky'] : []).forEach(function (src, i) { if (src === 'data-sky') i = 3;
     fetchPlate(i, src, function () { if (++sheets === (eve ? 4 : 3)) begin(); });

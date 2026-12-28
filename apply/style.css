@@ -9,7 +9,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:light only;scroll-padding-top:calc(var(--hh) + 24px)}   /* the same on every computer, also in dark mode */
-body{margin:0;background:var(--paper);color:var(--text);font:400 17px/1.55 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;margin:0;background:var(--paper);color:var(--text);font:400 17px/1.55 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ul,ol,dl,dd,fieldset,legend{margin:0;padding:0}
 fieldset{border:0;min-width:0}
 h1,h2,h3{color:var(--ink);font-weight:600;line-height:1.14;letter-spacing:-.022em;text-wrap:balance}
@@ -21,6 +21,7 @@ button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pink);outline-offset:3px}
 ::selection{background:rgba(240,138,102,.30)}
 p,li,dd{text-wrap:pretty}
+[data-until]{white-space:nowrap}   /* a date is never split over two lines */
 h1:focus,h2:focus,.errors:focus{outline:none}
 .sr{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 var(--side)}
@@ -101,7 +102,7 @@ h1:focus,h2:focus,.errors:focus{outline:none}
 .part{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:0 clamp(40px,6vw,88px);align-items:start;padding:clamp(34px,3.6vw,48px) 0;border-top:1px solid var(--rule)}
 
 /* the form itself sits on white */
-.sheet{background:#fff;border-top:1px solid var(--rule);scroll-margin-top:-24px}
+.sheet{flex:1 0 auto;width:100%;background:#fff;border-top:1px solid var(--rule);scroll-margin-top:-24px}
 .sheet>.wrap{padding-top:clamp(44px,5vw,68px);padding-bottom:clamp(48px,5.6vw,80px)}
 .step h1{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.08;letter-spacing:-.03em}
 .lede{max-width:44em;margin-top:12px;color:var(--text)}
@@ -215,6 +216,40 @@ dialog::backdrop{background:rgba(13,11,10,.82)}
 .cam .btn.line{color:#fff;border-color:rgba(255,255,255,.7)}
 .cam .btn.line:hover{background:#fff;color:var(--night)}
 .cam .msg{padding:0 26px 6px;color:#fff}
+.cam .msg:empty{display:none}
+html:has(.cam[open]){overflow:hidden}   /* the page behind stays still */
+@media (hover:none){ .cam .btn:focus-visible{outline:none} }   /* the ring is for keyboards, not for fingers */
+/* on a phone the window works like the phone's own camera: the picture fills the screen, the questions lie over the
+   top of it, and the buttons stay at the bottom, whatever the shape of the picture or the height of the screen */
+@media (max-width:734px),(max-height:560px){
+  .cam{position:fixed;inset:0;width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border-radius:0;overflow:hidden}
+  .cam[open]{display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr)}
+  .cam .view{display:contents}
+  .cam video{grid-area:1/1/-1/-1;width:100%;height:100%;min-height:0;object-fit:cover;background:#000}
+  .cam .ask{grid-area:1/1;z-index:1;max-height:calc(100dvh - 190px);overflow:auto;padding:14px 20px 34px;background:linear-gradient(rgba(13,11,10,.86),rgba(13,11,10,.7) 72%,rgba(13,11,10,0))}
+  .cam .qs li{grid-template-columns:22px 1fr;padding:3px 0;font-size:15px;line-height:1.36}
+  .cam .msg{grid-area:2/1;z-index:1;align-self:center;padding:0 28px;text-align:center}
+  .cam .clock{position:static;grid-area:2/1;z-index:1;align-self:end;justify-self:center;margin-bottom:2px;background:rgba(13,11,10,.72)}
+  .cam .ctl{grid-area:3/1;z-index:1;gap:10px;padding:14px 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(rgba(13,11,10,0),rgba(13,11,10,.78) 40%)}
+  .cam .ctl .btn{flex:1 1 0;min-width:0;min-height:50px;padding:10px 14px;white-space:nowrap}
+  .cam .ctl .btn.line{background:rgba(13,11,10,.45)}
+  /* watching the recording: the whole picture, with the player's own controls clear of the buttons */
+  .cam[data-state=review] .ask{display:none}
+  .cam[data-state=review] video{grid-area:1/1/3/-1;object-fit:contain}
+  .cam[data-state=review] .ctl{background:var(--night)}
+  .cam[data-state=review] #camUse{flex:1 1 100%}
+}
+/* a phone held sideways: the picture on the left, the questions and the buttons beside it */
+@media (max-height:560px) and (min-width:561px){
+  .cam[open]{grid-template:minmax(0,1fr) auto / minmax(0,1fr) clamp(260px,46vw,390px)}
+  .cam video,.cam[data-state=review] video{grid-area:1/1/-1/2;object-fit:contain}
+  .cam .ask{grid-area:1/2;max-height:none;padding:12px 18px 4px;background:none}
+  .cam .qs li{font-size:14px;line-height:1.32}
+  .cam .msg{grid-area:1/1/-1/2}
+  .cam .clock{grid-area:1/1;align-self:start;justify-self:start;margin:12px}
+  .cam .ctl{grid-area:2/2;padding:10px 18px max(14px,env(safe-area-inset-bottom));background:none}
+  .cam .ctl .btn{min-height:46px}
+}
 .ask-box{width:min(440px,calc(100vw - 32px));padding:30px;background:#fff;border-radius:18px}
 .ask-box h2{font-size:1.4rem}
 .ask-box p{margin:10px 0 22px}
@@ -223,7 +258,7 @@ dialog::backdrop{background:rgba(13,11,10,.82)}
 .final{margin-top:30px;color:var(--ink)}
 .nav{margin-top:18px}
 .saved{padding-top:24px;border-top:1px solid var(--rule);font-size:.96rem;color:var(--muted)}
-.saved .link{margin-left:6px;padding:0}
+.saved .link{margin:-11px 0 -11px 6px;padding:11px 0}   /* tall enough for a thumb, without moving the line */
 .next{max-width:46em;margin-top:30px;list-style:none;border-bottom:1px solid var(--rule)}
 .next li{position:relative;padding:16px 0 16px 174px;border-top:1px solid var(--rule)}
 .next li>b{position:absolute;left:0;font-weight:600;color:var(--ink)}
@@ -238,7 +273,7 @@ dialog::backdrop{background:rgba(13,11,10,.82)}
 .sum .long{display:block!important}
 .sum .long dd{margin-top:6px}
 
-.foot{background:#F5F5F7;color:rgba(0,0,0,.6);font-size:14px;line-height:1.5}
+.foot{flex:none;background:#F5F5F7;color:rgba(0,0,0,.6);font-size:14px;line-height:1.5}
 .foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;padding-top:32px;padding-bottom:32px}
 .foot img{height:42px;width:auto}
 .foot a{color:var(--ink)}
@@ -271,15 +306,53 @@ dialog::backdrop{background:rgba(13,11,10,.82)}
   .scale label{flex-direction:row;align-items:center;gap:14px;padding:12px 16px;text-align:left;font-size:17px}
   .scale label+label{border-left:0;border-top:1px solid var(--rule)}
   .foot .wrap{display:block}.foot p{margin-top:18px;text-align:left}
-  .cam{min-height:100dvh;margin:0;border-radius:0;display:none;flex-direction:column}
-  .cam[open]{display:flex}
-  .cam .view{flex:1;display:flex;min-height:0}
-  .cam video{height:100%;max-height:62dvh;margin:auto}
 }
+@media (max-width:374px){.where span::before{content:none}}   /* no room for the word "Section" beside the name */
 @media (max-width:349px){.brand span{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
-@media screen{.next .paper{display:none}}   /* the footer says it on screen; a printed copy has no footer */
+/* ---------- the printed copy of an application: a document of its own, set like DGI's reports ---------- */
+@media screen{.paper{display:none}}
+/* the empty boxes at the top keep the browser from printing its own date and title there */
+@page{size:A4;margin:20mm 23mm 24mm 35mm;@top-left-corner{content:" "}@top-left{content:" "}@top-center{content:" "}@top-right{content:" "}@top-right-corner{content:" "}@bottom-left-corner{content:" "}@bottom-right-corner{content:" "}@bottom-left{content:" "}@bottom-right{content:"DGI Summer Programme 2027   |   " counter(page);font:400 8.5pt "Helvetica Neue",Helvetica,Arial,sans-serif;color:#6B6B6B;white-space:pre}}
 @media print{
-  .strip,.bar,.open,.start,.nav,.draft,.after,.foot{display:none!important}
-  body{background:#fff;font-size:11pt}.sheet{border:0}.sum{break-inside:avoid}
+  body{display:block;min-height:0;background:#fff}
+  body:has(#done:not([hidden]))>:not(.paper){display:none!important}   /* once an application is complete, only the document prints */
+  body:has(#form:not([hidden])) .paper,.strip,.bar,.foot,.nav,.after,.draft{display:none!important}
+  .paper{padding-left:6mm;border-left:.4pt solid #262626;font:400 10pt/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;color:#262626;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .paper header{display:flex;justify-content:space-between;align-items:center}
+  .paper header img{width:37mm;height:auto}
+  .paper header p{text-align:right;font-size:9pt;line-height:1.45;color:#6B6B6B}
+  .paper header b{font-weight:500;color:#262626}
+  .paper h1,.paper h2{font-weight:500;letter-spacing:0;color:#262626;break-after:avoid}
+  .paper h1{margin-top:9mm;font-size:25pt;line-height:1.15}
+  .paper h1::after{content:"";display:block;width:22mm;height:1.4pt;margin-top:4mm;background:#01665E}
+  .paper .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm;margin-top:7.5mm}
+  .paper .facts div{padding-top:3.5mm;border-top:.8pt solid #01665E}
+  .paper .facts b{display:block;font-weight:500;font-size:12.5pt;line-height:1.3;color:#01665E;overflow-wrap:anywhere}
+  .paper .facts span{display:block;margin-top:1mm;font-size:9pt;color:#6B6B6B}
+  .paper h2{margin:7.5mm 0 2.4mm;font-size:14pt;line-height:1.25}
+  .paper dl>div{display:grid;grid-template-columns:52mm minmax(0,1fr);gap:0 5mm;padding:1.35mm 0;border-top:.4pt solid #CFCFCF;break-inside:avoid}
+  .paper dl>div:last-child{border-bottom:.4pt solid #CFCFCF}
+  .paper dt{color:#6B6B6B}
+  .paper dd{overflow-wrap:anywhere}
+  .paper .long{display:block;padding:2.6mm 0 3.4mm;break-inside:auto}
+  .paper .long dt{break-after:avoid}
+  .paper .long p{margin-top:2mm;line-height:1.55;orphans:3;widows:3}
+  .paper section{break-inside:avoid}
+  .paper section:has(.long){break-inside:auto;break-before:page}
+  .paper section:has(.long) h2{margin-top:0}
+}
+/* Safari sets the same type a little larger, so there it is given smaller sizes. An iPhone or iPad also adds margins of
+   its own around the page, so there the page's own margins are smaller */
+@supports (-webkit-touch-callout:none){ @page{margin:9mm 9mm 9mm 17mm} }
+@supports (font:-apple-system-body) and (-webkit-appearance:none){
+  @media print{
+    .paper{font-size:9pt;line-height:1.45}
+    .paper h1{margin-top:7mm;font-size:22pt}
+    .paper h2{margin:6mm 0 2mm;font-size:12.5pt}
+    .paper dl>div{grid-template-columns:44mm minmax(0,1fr);padding:1.1mm 0}
+    .paper .facts{gap:5mm;margin-top:6mm}
+    .paper .facts b{font-size:11pt}
+    .paper .facts span,.paper header p{font-size:8pt;white-space:nowrap}
+  }
 }

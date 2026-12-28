@@ -23,6 +23,7 @@
       var piece = clip.blob.slice(r.received, r.received + CHUNK);
       r = await DGIForm.call({ action: 'chunk', key: key, offset: r.received, data: await base64(piece) });
     }
+    return r.id;   // the application number
   }
   function base64(blob) {
     return new Promise(function (ok, no) {
@@ -162,9 +163,10 @@
     F.showErrors(form, list);
     if (list.length) return;
     lock(true); $('send').textContent = 'Submitting…';
-    sendApplication(answers(), video, function (p) { $('send').textContent = 'Sending video, ' + Math.round(p * 100) + '%'; }).then(function () {
+    sendApplication(answers(), video, function (p) { $('send').textContent = 'Sending video, ' + Math.round(p * 100) + '%'; }).then(function (id) {
       $('doneRef').textContent = value('refName');
-      summary($('doneSummary'));
+      if (id) { $('doneId').textContent = id; $('doneId').closest('li').hidden = false; }
+      summary($('doneSummary')); paper(id);
       finished = true; wipe(); closeCamera();
       form.hidden = true; F.finish(); $('done').hidden = false; document.title = 'Application complete | DGI Summer Programme 2027';
       $('done').querySelector('h1').focus({ preventScroll: true });
@@ -182,19 +184,21 @@
   $('clearNo').onclick = function () { $('clearBox').close(); };
   $('clearYes').onclick = function () { finished = true; wipe().then(function () { location.replace(location.pathname); }); };
 
-  /* ---------- the copy of the answers on the thank-you page ---------- */
-  function summary(box) {
+  /* ---------- the copy of the answers: on the thank-you page, and as a document to print or save ---------- */
+  function groups() {
     var a = answers(), b = dob();
-    var groups = [
+    return [
       ['Personal information', [['Full name', a.fullName], ['Date of birth', b ? b.getDate() + ' ' + MONTHS[b.getMonth()] + ' ' + b.getFullYear() : ''], ['Gender', a.gender],
         ['Country of citizenship', a.citizenship], ['Email address', a.email], ['Phone number', a.phone]]],
       ['Academic background', [['Current school', a.school], ['City or town', a.schoolCity], ['Country', a.schoolCountry], ['Grade level in July 2027', a.grade], ['Language of instruction', a.language], ['Curriculum', a.curriculum || 'Not provided']]],
       ['Parent or guardian', [['Full name', a.guardianName], ['Relationship to applicant', a.guardianRelation], ['Email address', a.guardianEmail], ['Phone number', a.guardianPhone]]
         .concat($('guardianConsent').closest('.field').hidden ? [] : [['Parental consent', a.guardianConsent ? 'Given' : '']])],
-      ['Statement and video', [['Statement of interest', a.why, true], ['Video introduction', video ? clock(video.seconds) + (video.seconds ? ' long' : 'Added') : '']]],
+      ['Statement and video', [['Statement of interest', a.why, true], ['Video introduction', video ? 'Received' + (video.seconds ? ', ' + clock(video.seconds) + ' minutes' : '') : '']]],
       ['Reference', [['Full name', a.refName], ['Relationship to applicant', a.refRelation], ['School or organisation', a.refOrg], ['Email address', a.refEmail]]]
     ];
-    box.replaceChildren.apply(box, groups.map(function (g) {
+  }
+  function summary(box) {
+    box.replaceChildren.apply(box, groups().map(function (g) {
       var sec = document.createElement('section'), head = document.createElement('header'), h = document.createElement('h2'), dl = document.createElement('dl');
       sec.className = 'sum'; h.textContent = g[0]; head.append(h);
       g[1].forEach(function (r) {
@@ -206,9 +210,34 @@
       sec.append(head, dl); return sec;
     }));
   }
+  // The printed document. It is never seen on the page itself: style.css shows it only on paper or in a saved PDF.
+  function paper(id) {
+    var now = new Date(), name = value('fullName'), box = $('paper');
+    function put(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    var facts = box.querySelector('.facts'), body = box.querySelector('.body');
+    facts.replaceChildren.apply(facts, [['Applicant', name], ['Application number', id], ['Submitted', now.getDate() + ' ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear()]].filter(function (f) { return f[1]; }).map(function (f) {
+      var d = put('div'); d.append(put('b', '', f[1]), put('span', '', f[0])); return d;
+    }));
+    var list = groups();
+    list.push(['Additional information', [['How the applicant heard of us', value('heard')], ['Privacy notice', 'Read and understood'], ['Applicant declaration', 'Read and agreed']]]);
+    body.replaceChildren.apply(body, list.map(function (g) {
+      var sec = put('section'), dl = put('dl');
+      sec.append(put('h2', '', g[0]));
+      g[1].forEach(function (r) {
+        var d = put('div', r[2] ? 'long' : ''), dd = put('dd');
+        // a long answer is set in paragraphs, so that a page never begins or ends with a single line
+        if (r[2]) r[1].split(/\n+/).forEach(function (t) { if (t.trim()) dd.append(put('p', '', t.trim())); }); else dd.textContent = r[1];
+        d.append(put('dt', '', r[0]), dd); dl.append(d);
+      });
+      sec.append(dl); return sec;
+    }));
+    // The saved file takes its name from the title of the page.
+    addEventListener('beforeprint', function () { document.title = name + ', application, DGI Summer Programme 2027'; });
+    addEventListener('afterprint', function () { document.title = 'Application complete | DGI Summer Programme 2027'; });
+  }
 
   /* ---------- video ---------- */
-  var camBox = $('cam'), cam = $('camVideo'), stream = null, rec = null, chunks = [], take = null, opening = 0, began = 0, tick = 0, clipUrl = '', takeUrl = '';
+  var camBox = $('cam'), cam = $('camVideo'), stream = null, rec = null, chunks = [], take = null, opening = 0, began = 0, ended = 0, tick = 0, clipUrl = '', takeUrl = '';
   $('camQuestions').innerHTML = $('questions').innerHTML;
   var canRecord = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   $('record').hidden = !canRecord;
@@ -246,11 +275,18 @@
     probe.src = url;
   });
 
-  function camState(s) {   // wait, ready, recording, review, blocked
-    var show = { camStart: s === 'ready', camStop: s === 'recording', camUse: s === 'review', camAgain: s === 'review', camClose: s !== 'recording' };
+  function camState(s) {   // wait, ready, recording, review, blocked, failed
+    $('camStop').disabled = false; camBox.dataset.state = s; awake(s === 'recording');
+    var show = { camStart: s === 'ready', camStop: s === 'recording', camUse: s === 'review', camAgain: s === 'review' || s === 'failed', camClose: s !== 'recording' };
     Object.keys(show).forEach(function (k) { $(k).hidden = !show[k]; });
-    $('clock').hidden = s === 'blocked' || s === 'wait' || s === 'review'; $('clock').classList.toggle('on', s === 'recording');
+    $('clock').hidden = s === 'blocked' || s === 'wait' || s === 'review' || s === 'failed'; $('clock').classList.toggle('on', s === 'recording');
     cam.controls = s === 'review'; cam.muted = s !== 'review'; cam.classList.toggle('mirror', s !== 'review');
+  }
+  // A phone dims and locks itself after a while without a touch, which would end the recording. This keeps it on while recording.
+  var lamp = null;
+  function awake(on) {
+    if (!on) { if (lamp) lamp.release().catch(function () {}); lamp = null; return; }
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (rec && rec.state === 'recording') lamp = l; else l.release(); }).catch(function () {});
   }
   function dropTake() { if (takeUrl) URL.revokeObjectURL(takeUrl); takeUrl = ''; take = null; }
   function stopCamera() {
@@ -282,9 +318,13 @@
     try { rec = new MediaRecorder(stream, o); }
     catch (e) { stopCamera(); $('camMsg').textContent = 'This browser cannot record video. Close this window and select “Upload video”.'; return camState('blocked'); }
     rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+    var own = rec;
     rec.onstop = function () {
-      var sec = Math.min((Date.now() - began) / 1000, CONFIG.maxSeconds), mime = (rec.mimeType || 'video/webm').split(';')[0], blob = new Blob(chunks, { type: mime });
+      if (rec !== own) return;   // already dealt with, or the window was closed
+      clearInterval(tick); if (ended < began) ended = Date.now();   // stopped by a phone call or another app
+      var sec = Math.min((ended - began) / 1000, CONFIG.maxSeconds), mime = (rec.mimeType || 'video/webm').split(';')[0], blob = new Blob(chunks, { type: mime });
       stopCamera();
+      if (!blob.size) { $('camMsg').textContent = 'The recording could not be saved. Please record it again, or close this window and select “Upload video”.'; camState('failed'); return; }
       take = { blob: blob, seconds: sec, name: 'video.' + (mime === 'video/mp4' ? 'mp4' : 'webm'), type: mime };
       takeUrl = URL.createObjectURL(blob); cam.src = takeUrl; camState('review'); $('camUse').focus();
     };
@@ -295,11 +335,16 @@
       if (s >= CONFIG.maxSeconds) stopRec();
     }, 250);
   };
-  function stopRec() { clearInterval(tick); if (rec && rec.state !== 'inactive') rec.stop(); }
+  // If the browser does not hand the recording over within a few seconds, what has arrived so far is used.
+  function stopRec() {
+    if (!rec || rec.state === 'inactive') return;
+    var r = rec; clearInterval(tick); ended = Date.now(); $('camStop').disabled = true;
+    r.stop(); setTimeout(function () { if (rec === r) r.onstop(); }, 5000);
+  }
   $('camStop').onclick = stopRec;
   $('camAgain').onclick = openCamera;
   $('camUse').onclick = function () { var t = take; closeCamera(); setVideo(t); $('replace').focus(); };
-  function closeCamera() { opening++; stopCamera(); cam.pause(); cam.removeAttribute('src'); dropTake(); if (camBox.open) camBox.close(); }
+  function closeCamera() { opening++; stopCamera(); awake(false); cam.pause(); cam.removeAttribute('src'); dropTake(); if (camBox.open) camBox.close(); }
   $('camClose').onclick = closeCamera;
   // Escape closes the window, except while recording.
   camBox.addEventListener('cancel', function (e) { e.preventDefault(); if (!rec || rec.state !== 'recording') closeCamera(); });

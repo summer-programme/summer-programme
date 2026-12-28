@@ -328,9 +328,9 @@
     var inOut = function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
     var layout = function () {
       W = hel.clientWidth; H = hel.clientHeight;
-      w = Math.round(clamp(W * 0.27, 104, 188)); h = Math.round(w * 1.25);
-      gap = h * SPACING;
-      R = Math.min(w * 1.85, (W / 2 - w * 0.55) * 1.3);
+      w = Math.round(W < 520 ? clamp(W * 0.285, 88, 148) : clamp(W * 0.27, 104, 188)); h = Math.round(w * 1.25);
+      gap = h * (W < 520 ? 0.58 : SPACING);     // a telephone is narrow: there they stand further apart, one above another
+      R = Math.min(w * 1.85, W * 0.5);           // wide enough that neighbours on a strand stand clear of one another (1.65 photographs is the least)
       hel.style.setProperty('--sz', w + 'px');
       hel.style.setProperty('--persp', Math.round(R * 2.8 + 400) + 'px');
       var side = Math.ceil((H / 2 + h * 1.4) / gap) + 1;

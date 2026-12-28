@@ -18,7 +18,7 @@
 <meta name="description" content="Application for the DGI Summer Programme 2027, 4–20 July, Paro, Bhutan. Ages 14–18. Apply by 15 May 2027 for first consideration.">
 <meta name="robots" content="noindex"><!-- draft: remove when the page goes live -->
 <meta name="theme-color" content="#FAFAFC">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
 <div class="draft" data-draft><span>Draft for DGI review. Nothing you enter is sent anywhere.</span><button type="button" id="sample">Fill with sample answers</button></div>
@@ -250,10 +250,10 @@
         <h1 tabindex="-1">Thank you for your application</h1>
         <p class="lede" data-draft><span class="flag">This is a draft, so nothing was sent.</span></p>
         <ol class="next">
+          <li hidden><b>Application number</b><span id="doneId"></span></li>
           <li><b>Confirmation</b>A confirmation email will be sent to you and to your parent or guardian.</li>
           <li><b>Reference</b>We will email <span id="doneRef"></span> a link to the reference form, to be completed <span data-until="2027-05-16T00:00:00+06:00">by 20 May 2027</span>. Please ask them to check their spam folder if it does not arrive.</li>
           <li><b>Selection</b>The selection committee will review every application. You will be notified of the outcome <span data-until="2027-05-16T00:00:00+06:00">by 1 June 2027</span>.</li>
-          <li class="paper"><b>Enquiries</b>Please contact <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a>.</li>
         </ol>
         <div class="after"><button class="btn line" type="button" id="print">Print or save a copy</button></div>
         <div id="doneSummary"></div>
@@ -264,6 +264,18 @@
   <p>Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a><br>Druk Gyalpo’s Institute, Pangbisa, Paro&nbsp;12001, Bhutan</p></div>
 </footer>
 
+<!-- THE PRINTED COPY: filled in by app.js, shown only on paper or in a saved PDF -->
+<article class="paper" id="paper" lang="en">
+  <header><img src="img/dgi-black.png" width="1000" height="350" alt="Druk Gyalpo’s Institute"><p><b>Summer Programme 2027</b><br>4–20 July 2027, Paro, Bhutan</p></header>
+  <h1>Student application</h1>
+  <div class="facts"></div>
+  <div class="body"></div>
+  <section class="then">
+    <h2>What happens next</h2>
+    <p>The referee receives a private link to the reference form, to be completed <span data-until="2027-05-16T00:00:00+06:00">by 20 May 2027</span>. The selection committee will review every application, and the applicant will be notified of the outcome <span data-until="2027-05-16T00:00:00+06:00">by 1 June 2027</span>. For enquiries, please contact summerprogramme@academy.bt.</p>
+  </section>
+</article>
+
 <!-- RECORDER -->
 <dialog class="cam" id="cam" aria-label="Record your video">
   <div class="ask"><ol class="qs" id="camQuestions"></ol></div>
@@ -271,7 +283,7 @@
   <div class="view"><video id="camVideo" playsinline></video><span class="clock" id="clock">0:00 / 2:00</span></div>
   <div class="ctl">
     <button class="btn" type="button" id="camStart">Start recording</button>
-    <button class="btn" type="button" id="camStop">Stop</button>
+    <button class="btn" type="button" id="camStop">Stop recording</button>
     <button class="btn" type="button" id="camUse">Use this video</button>
     <button class="btn line" type="button" id="camAgain">Record again</button>
     <button class="btn line" type="button" id="camClose">Cancel</button>
@@ -285,6 +297,6 @@
 
 <script src="config.js?v=2"></script>
 <script src="form.js?v=8"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
