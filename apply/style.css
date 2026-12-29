@@ -106,6 +106,11 @@ h1:focus,h2:focus,.errors:focus{outline:none}
 .sheet>.wrap{padding-top:clamp(44px,5vw,68px);padding-bottom:clamp(48px,5.6vw,80px)}
 .step h1{font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.08;letter-spacing:-.03em}
 .lede{max-width:44em;margin-top:12px;color:var(--text)}
+/* while the referee's private link is being checked, which takes a few seconds */
+.opening{padding:clamp(40px,8vw,80px) 0;color:var(--text);animation:opening .5s .25s both} @keyframes opening{from{opacity:0}}
+/* pages fade into one another, as on the website */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){ @view-transition{navigation:none} .opening{animation:none} }
 .head{padding-bottom:clamp(34px,3.6vw,48px)}
 .part{scroll-margin-top:-24px}
 .part>*{grid-column:2}
