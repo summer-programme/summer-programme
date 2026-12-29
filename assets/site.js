@@ -290,7 +290,7 @@
     var AUTO = reduce ? 0 : 0.0045;     // steady pace, in photographs per frame at 60 frames a second
     var SETTLE = 620, FOLLOW = 30, SPREAD = 90, KICK = 0.0002, MAXV = 0.22, FLING = 0.6;   // milliseconds; and photographs per frame
     var MINS = 0.72, BACKFADE = 0.8, BACKBLUR = coarse ? 0 : 7;
-    var W, H, w, h, gap, R, per, slotsUsed, cur = slots.map(function () { return -1; });
+    var W, H, w, h, gap, R, per, slotsUsed, order = [], cur = slots.map(function () { return -1; });
     var progress = 0, vel = AUTO, dir = 1, bank = 0, active = true, held = false, paused = false, last = 0, raf = 0, drag = null;
     // Dock-style zoom: the photographs at the front swell as the pointer slides past them and ease
     // back as it moves on; their neighbours step aside so a swelling photograph never covers them.
@@ -300,12 +300,18 @@
     hel.tabIndex = 0;
     hel.setAttribute('aria-label', 'Photographs from past programmes, turning slowly. Use the arrow keys to turn them, and Space to pause.');
     btns.forEach(function (b) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); });
+    // The photographs wait for the cover, but never long: a second and a half, or until the reader moves down the page.
+    var queue = [], soon = function (fn) { if (queue) queue.push(fn); else fn(); };
+    var go = function () { var q = queue || []; queue = null; q.forEach(function (fn) { fn(); }); };
+    afterCover(go); setTimeout(go, 1500); window.addEventListener('scroll', go, { passive: true, once: true });
     var pool = {};                        // photographs loaded and decoded ahead of time, by number
     var warm = function (k) {
       k = ((k % M) + M) % M;
       if (pool[k]) return pool[k];
       var im = pool[k] = new Image(400, 500);
-      im.alt = ''; im.draggable = false; im.decoding = 'async'; afterCover(function () { im.src = photos[k].src; if (im.decode) im.decode().catch(function () {}); });
+      im.alt = ''; im.draggable = false; im.decoding = 'async'; im.className = 'soon';
+      im.onload = function () { im.classList.remove('soon'); };      // until then its small soft copy, written in the page, is seen
+      soon(function () { im.src = photos[k].src; if (im.decode) im.decode().catch(function () {}); });
       return im;
     };
     var put = function (i, im) { var old = $('img', slots[i]); if (old === im) return; if (old) btns[i].replaceChild(im, old); else btns[i].appendChild(im); };
@@ -337,6 +343,8 @@
       per = Math.min(side * 2 + 1, Math.floor(slots.length / 2));
       slotsUsed = per * 2;
       slots.forEach(function (li, i) { li.classList.toggle('lit', i < slotsUsed); cur[i] = -1; });   // every place is filled afresh: a photograph may have moved to another
+      var far = function (i) { var l = (((i >> 1) + progress) % per + per) % per; return Math.min(l, per - l); };
+      order = slots.slice(0, slotsUsed).map(function (li, i) { return i; }).sort(function (a, b) { return far(a) - far(b); });   // from the middle outwards, so that the photographs looked at first are asked for first
     };
     // erf, for the dock: the running total of a bell curve, so photographs make room for one another
     var erf = function (x) {
@@ -370,8 +378,8 @@
         sb[st] += (target - sb[st]) * ease;
       }
       var room = SIG * Math.sqrt(Math.PI / 2), r2 = SIG * Math.SQRT2;
-      for (var i = 0; i < slotsUsed; i++) {
-        var s = i % 2, j = (i - s) / 2;
+      for (var n = 0; n < slotsUsed; n++) {
+        var i = order[n], s = i % 2, j = (i - s) / 2;
         var qq = j + progress, cyc = Math.floor(qq / per), loop = qq - cyc * per;
         var p0 = loop > per / 2 ? loop - per : loop;                   // place on the strand, centre = 0
         var k = ((((cyc + (loop > per / 2 ? 1 : 0)) * per + j) * 2 + s) % M + M) % M;
@@ -472,12 +480,11 @@
     layout(); render();
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { active = es[0].isIntersecting; if (active) start(); }).observe(hel);
     start();
-    var rt, lw = window.innerWidth;
-    window.addEventListener('resize', function () {
-      if (window.innerWidth === lw) return;
-      lw = window.innerWidth;
-      clearTimeout(rt); rt = setTimeout(function () { layout(); render(); }, 150);
-    });
+    // Measured again whenever its own size changes, for whatever reason, so that it can never stay in the wrong place.
+    var rt, again = function () { if (hel.clientWidth !== W || hel.clientHeight !== H) { layout(); render(); } };
+    if ('ResizeObserver' in window) new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(again, 60); }).observe(hel);
+    else window.addEventListener('resize', again);
+    window.addEventListener('load', again); window.addEventListener('pageshow', again);
   })();
 
   // ---------------------------------------------------------------- balanced lines for centred text

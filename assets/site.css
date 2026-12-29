@@ -672,7 +672,9 @@ h3{font:600 1.18rem/1.3 var(--sans);letter-spacing:-.015em}
 .helix.dragging,.helix.dragging .hx{cursor:grabbing}
 .helix ul{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;height:100%;overflow:hidden}
 .hx{display:block;width:var(--sz,120px);aspect-ratio:4/5;padding:0;border:0;border-radius:16px;overflow:hidden;background:#151515;cursor:pointer;transition:transform .55s var(--ease),box-shadow .4s,filter .4s}
-.hx img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-touch-callout:none}
+.hx{background-size:cover;background-position:center}
+.hx img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-touch-callout:none;transition:opacity .35s}
+.hx img.soon{opacity:0}
 .js .helix.live ul{display:block;overflow:visible}
 .js .helix.live li{position:absolute;left:0;top:0;will-change:transform,opacity}
 .js .helix.live li:not(.lit){display:none}
