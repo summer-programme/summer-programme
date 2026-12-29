@@ -28,7 +28,7 @@
 w.coverPick=function(){var W=w.innerWidth,v=w.innerHeight,H=W/v>=1.25?Math.max(.84*v,Math.min(.45*W+92,1.18*v)):.84*v,k=Math.min(3,w.devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(W*H)))),u=W/H<1.25?Math.max(Math.min(W/800,H/1290),H*.74/1110):W/1960,n=1960*u*k*.9,i=0,c=navigator.connection;if(c&&c.saveData)return S[0];while(i<3&&S[i][0]<n)i++;return S[i]};
 w.coverAsk=function(){var p=w.coverPick(),u='media/c-one'+p[1]+'.webp?v=2';return{w:p[0],url:u,got:fetch(u,{priority:'high'}).then(function(r){if(!r.ok)throw 0;return r.blob()})}};
 if(w.fetch&&w.createImageBitmap&&w.Promise)w.coverLand=w.coverAsk()})(window)</script>
-<link rel="stylesheet" href="assets/site.css?v=628">
+<link rel="stylesheet" href="assets/site.css?v=629">
 <script src="assets/site.js?v=419" defer data-index="assets/search-index.js?v=419"></script>
 <script src="assets/vale.js?v=419" defer></script>
 <link rel="preload" as="image" href="media/c-one-first.webp?v=2" fetchpriority="high">

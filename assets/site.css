@@ -2331,7 +2331,7 @@ img[style*="--lq"]{background-image:var(--lq);background-size:cover;background-r
   :is(.nav>ul>li>a:hover,.nav .dd-btn:hover,.nav .dd.open .dd-btn,.search-btn:hover) .roll>span{transform:translateY(-110%)}
   :is(.nav>ul>li>a:hover,.nav .dd-btn:hover,.nav .dd.open .dd-btn,.search-btn:hover) .roll>span+span{transform:none}
   .light{position:relative;z-index:5;isolation:isolate}   /* above the open menu's sheet, or the sheet would cut the light off */
-  .light::before,.la-road2-btn::before,.jr-go::before{content:"";position:absolute;z-index:-2;inset:0;border-radius:99px;opacity:0;pointer-events:none;background:linear-gradient(270deg,#D18EE2,#FF7759);filter:blur(8px);transform:translate(-6px,6px);transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
+  .light::before,.la-road2-btn::before,.jr-go::before{content:"";position:absolute;z-index:-2;inset:0;border-radius:99px;opacity:0;pointer-events:none;background:linear-gradient(270deg,#D18EE2,#FF7759);filter:blur(8px);will-change:transform,opacity;transform:translate(-6px,6px);transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}   /* will-change: without it Safari cuts the light off in a straight line once it stops moving */
   .light::before{inset:calc(50% - 17px) 1px;background:linear-gradient(270deg,#C77DE0 12%,#FF7759 78%);filter:blur(7px);transform:translate(-1px,3px)}   /* Apply is half as wide as Cohere's button, so its light is smaller and softer */
   :is(.light:hover,.light.open)::before{opacity:.75;transform:translate(-3px,5px)}
   :is(.la-road2-btn,.jr-go):hover::before{opacity:.8;transform:translate(-7px,7px)}
