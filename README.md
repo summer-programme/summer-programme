@@ -1,4 +1,4 @@
-# Summer Programme, Druk Gyalpo’s Institute
+# Summer Programme
 
 The public website for the Summer Programme, with the application and reference forms in `apply/`.
 
