@@ -14,13 +14,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" sizes="16x16" href="img/icon-16.png?v=11">
-<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png?v=11">
-<link rel="icon" type="image/png" sizes="48x48" href="img/icon-48.png?v=11">
-<link rel="icon" type="image/png" sizes="96x96" href="img/icon-96.png?v=11">
-<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=11">
-<link rel="apple-touch-icon" href="img/icon-touch.png?v=11">
-<script>/* Safari in dark mode frames a dark icon in white; there it gets the white letters alone */if(/Apple/.test(navigator.vendor)&&matchMedia('(prefers-color-scheme: dark)').matches)document.querySelectorAll('link[rel=icon]').forEach(function(l){l.href=l.href.replace('.png','-dark.png')})</script>
+<link rel="icon" type="image/png" sizes="16x16" href="img/icon-16.png?v=12">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png?v=12">
+<link rel="icon" type="image/png" sizes="48x48" href="img/icon-48.png?v=12">
+<link rel="icon" type="image/png" sizes="96x96" href="img/icon-96.png?v=12">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=12">
+<link rel="apple-touch-icon" href="img/icon-touch.png?v=12">
 <meta name="description" content="Apply to join the 2027 Summer Programme at the Druk Gyalpo’s Institute in Paro, Bhutan, as an intern. Lead sessions of your own and discover Bhutan alongside students from around the world.">
 <meta name="theme-color" content="#FAFAFC">
 <style>@view-transition{navigation:auto}</style>
@@ -87,9 +86,9 @@
         </div>
       </div>
       <div class="two">
-        <div class="field" data-required="Enter your country of citizenship">
+        <div class="field" data-required="Select your country of citizenship">
           <label for="citizenship">Country of citizenship</label>
-          <input type="text" id="citizenship" name="citizenship" autocomplete="country-name" maxlength="100">
+          <select id="citizenship" name="citizenship" data-countries><option value="">Select</option></select>
         </div>
         <div class="field" data-required="Enter your current field of study or occupation">
           <label for="current">Current field of study or occupation</label>
@@ -142,6 +141,18 @@
           <label><input type="radio" name="dates" value="Not sure yet">Not yet confirmed</label>
         </div>
       </fieldset>
+      <div class="field" id="partDates" data-required="Enter the dates you are available" hidden>
+        <label for="datesNote">Which dates are you available?</label>
+        <input type="text" id="datesNote" name="datesNote" placeholder="e.g. 4 to 12 July" autocomplete="off" maxlength="300">
+      </div>
+    </section>
+
+    <section class="part">
+      <header><h2 tabindex="-1">Additional information</h2></header>
+      <div class="field" data-required="Select how you first learned about the programme">
+        <label for="heard">How did you first learn about the programme?</label>
+        <select id="heard" name="heard"><option value="">Select</option><option>School or university</option><option>Past participant</option><option>Family or friend</option><option>Flyer</option><option>DGI website</option><option>Social media</option><option>SD Edu Pte. Ltd.</option><option>Other</option></select>
+      </div>
     </section>
 
     <section class="part">
@@ -185,13 +196,13 @@
   <p>Enquiries: <a href="mailto:summerprogramme@academy.bt">summerprogramme@academy.bt</a><br>Druk Gyalpo’s Institute, Pangbisa, Paro&nbsp;12001, Bhutan</p></div>
 </footer>
 <script src="config.js?v=2"></script>
-<script src="form.js?v=8"></script>
+<script src="form.js?v=9"></script>
 <script>
 /* Internship application: saves on the device, checks, then sends to google/Interns.gs. */
 (function () {
   'use strict';
   var F = DGIForm, form = document.getElementById('form'), button = form.querySelector('[type=submit]'), KEY = 'dgi-sp-2027-intern', sent = null;
-  var NAMES = ['adult', 'lead', 'fullName', 'email', 'phone', 'citizenship', 'current', 'why', 'subject', 'idea', 'link', 'mentor', 'dates', 'declare', 'website'];
+  var NAMES = ['adult', 'lead', 'fullName', 'email', 'phone', 'citizenship', 'current', 'why', 'subject', 'idea', 'link', 'mentor', 'dates', 'datesNote', 'heard', 'declare', 'website'];
   var CLOSES = new Date('2027-06-02T00:00:00+06:00');   // the end of 1 June 2027, Bhutan Time
   function closed() {
     if (new Date() < CLOSES) return false;
@@ -208,19 +219,21 @@
   var progress = F.sections(form, function (part) { return F.validate(part); });
   closed();
   function answers() { var a = {}; NAMES.forEach(function (n) { a[n] = F.value(n); }); return a; }
+  // The box for dates opens only for "For part of the programme". What was typed stays if the choice changes, but is not sent.
+  function partDates() { document.getElementById('partDates').hidden = F.value('dates') !== 'Part of it'; }
   if (!DGI_CONFIG.draft) F.$$('[data-draft]').forEach(function (e) { e.remove(); });
 
   try {
     var old = JSON.parse(localStorage.getItem(KEY) || '{}');
     Object.keys(old).forEach(function (n) {
       if (n === 'declare' || n === 'website') return;   // agreed afresh each time
-      F.$$('[name="' + n + '"]').forEach(function (e) { if (e.type === 'radio') e.checked = e.value === old[n]; else e.value = old[n]; });
+      F.$$('[name="' + n + '"]').forEach(function (e) { if (e.type === 'radio') e.checked = e.value === old[n]; else { e.value = old[n]; if (e.selectedIndex < 0) e.selectedIndex = 0; } });
     });
-    F.counters(); gate.open(!!old.fullName); progress();
+    F.counters(); partDates(); gate.open(!!old.fullName); progress();
     if (old.fullName) document.getElementById('begin').hidden = false;
   } catch (e) { /* storage is blocked: the form still works */ }
   form.addEventListener('input', function () {
-    gate.draw(); progress();
+    partDates(); gate.draw(); progress();
     try { localStorage.setItem(KEY, JSON.stringify(answers())); }
     catch (e) { document.getElementById('saved').textContent = 'Your answers cannot be saved in this browser. Please complete the form in one session.'; }
   });
@@ -238,6 +251,7 @@
     var bad = F.validate(form, true); F.showErrors(form, bad);
     if (bad.length) return;
     var a = answers();
+    if (a.dates !== 'Part of it') a.datesNote = '';
     button.disabled = true; button.textContent = 'Submitting…';
     (DGI_CONFIG.draft ? Promise.resolve() : F.call({ action: 'intern', key: key(a), answers: a })).then(function () {
       try { localStorage.removeItem(KEY); } catch (x) { /* nothing was stored */ }
