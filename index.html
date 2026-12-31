@@ -28,9 +28,9 @@
 w.coverPick=function(){var W=w.innerWidth,v=w.innerHeight,H=W/v>=1.25?Math.max(.84*v,Math.min(.45*W+92,1.18*v)):.84*v,k=Math.min(3,w.devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(W*H)))),u=W/H<1.25?Math.max(Math.min(W/800,H/1290),H*.74/1110):W/1960,n=1960*u*k*.9,i=0,c=navigator.connection;if(c&&c.saveData)return S[0];while(i<3&&S[i][0]<n)i++;return S[i]};
 w.coverAsk=function(){var p=w.coverPick(),u='media/c-one'+p[1]+'.webp?v=2';return{w:p[0],url:u,got:fetch(u,{priority:'high'}).then(function(r){if(!r.ok)throw 0;return r.blob()})}};
 if(w.fetch&&w.createImageBitmap&&w.Promise)w.coverLand=w.coverAsk()})(window)</script>
-<link rel="stylesheet" href="assets/site.css?v=634">
-<script src="assets/site.js?v=421" defer data-index="assets/search-index.js?v=421"></script>
-<script src="assets/vale.js?v=421" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=635">
+<script src="assets/site.js?v=423" defer data-index="assets/search-index.js?v=423"></script>
+<script src="assets/vale.js?v=423" defer></script>
 <link rel="preload" as="image" href="media/c-one-first.webp?v=2" fetchpriority="high">
 <link rel="preload" as="image" href="media/c-one-air.webp?v=2" fetchpriority="high">
 <link rel="preload" as="image" href="media/c-sea.webp?v=2" fetchpriority="high">
@@ -71,7 +71,7 @@ if(w.fetch&&w.createImageBitmap&&w.Promise)w.coverLand=w.coverAsk()})(window)</s
 
 <section class="ib ib-open ib-full ib-dzong-cover" aria-label="Summer Programme">
   <div class="ib-stage"><div class="ib-panel">
-    <div class="ib-sky dusk" style="--lq:url(data:image/webp;base64,UklGRsoAAABXRUJQVlA4IL4AAAAQBgCdASooABUAPjUSh0MiIQ6vMgAQAaJZwCdMvBw+GEGimfWaSToPyzslmfF4oW0lmW3t3vJY+KAA/u4pM4RNyyufcZ6wJU+Cf7UjuRD8q95kJ3vMrThAQnqhO5TOWmDNWBv/36ZsQC6WTfQ36EEP8u4u1fTfPIjjTKNbiQBO13dykRm/xYnsdD5034GmedCzDOBUrCtcCip+RsVNeuH/lesVCISE7LuEDYqUk5J9f50WcV3uHTLhYCiXHVAA);--lqt:url(data:image/webp;base64,UklGRhYBAABXRUJQVlA4IAoBAADwCACdASojADgAPjUUh0MiIQ1TfhABolnALb7YnvjD/i6EHDBR21VLaBM1DC5WdrdZQZ4OB9BJQk/3CIcLXkoMBtEyUqZrMcLEAZcY21nLEAD++AeNJ4PN9pc8IQRH0yksAFQoSG5R6LVkyCdbBMGAeQ3bWpJYmVAlX4DIfSlcNOOXVRSztRUyyR7VpGiatLlsgoLW87da3GdCiR6V4wLpFfaOpIW95JhsCN46a+oTMu7W3LAk9bnocJTi9yQl79soBoUt//Yd/Bt1itNTlftp3xvgQeO6bnTKRTMjs6m3/LOuLxe3HJiH9lprZHfHY+W3rVEOwNw3HdD7XjaRX2QcUDGrsglcloAAAA==)" aria-hidden="true"><canvas class="ib-dzong" data-name="Summer Programme" data-high="1180" data-first="media/c-one-first.webp?v=2" data-near="media/c-one-near-*.webp?v=2" data-air="media/c-one-air.webp?v=2" data-clouds="media/c-sea.webp?v=2" data-sky="media/c-evening.webp?v=2"></canvas></div>
+    <div class="ib-sky dusk" style="--lq:url(data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAABwBgCdASooABUAPjUWiEMiISEapgAgA0SygE6ZeOSMBAJuV/61su5nXb8VL0rP4BTcw3ufOAT9AR35uDQA/ut4BOElDiRlNE5Wy1bMj/kur00k+cfPNqbwD4YpVm13zjFZZQL3eXqyG+WwjjoJBNmJao/E8iEV7wakhgEhKAcd9vzYwgTVItzAQCml9cTx8M2c/AAcGeKayN4hP5Yi2riLJmYiQ8cFceUDOSHqW9mwA94lCDZo7fQxCuspKwCfMSxAAAAA);--lqt:url(data:image/webp;base64,UklGRiYBAABXRUJQVlA4IBoBAABwCQCdASojADgAPjEUhkMmIQ34MAGCWcAnTMJgCDgvMBqSMzofpo2sSu/xx3g0SeBj2x3Ibjq0GNeY7X7lYpwq3JzV5C+jenFs1VE3dSrGINxCogAA/vgH1nFfDeNk3QoeX6HBiwL3S0aS491HAiDumgJs7mopxk8J5COPG14TU1FJDzZWjoAnyQ7t9/q1BKlyX2kZGpE12sK13IJ2W5qBBFpnlDdYC/eXs2tKiwqLsoIcByrrOgNjVNjC8YS2SIDfhAS0CFHvwXb6uLBM6sMSj2p+2Q8Ba5K+XGem7i+ZnfjfAREXrTW1By6R4kgBfaRyCFJ/p+cCaLR7QaKQfNTvNJbDaLN7PrM9dCDgHUP0jkV5xy/Xs73xEAA=)" aria-hidden="true"><canvas class="ib-dzong" data-name="Summer Programme" data-high="1180" data-first="media/c-one-first.webp?v=2" data-near="media/c-one-near-*.webp?v=2" data-air="media/c-one-air.webp?v=2" data-clouds="media/c-sea.webp?v=2" data-sky="media/c-evening.webp?v=2"></canvas></div>
     <h1 class="ib-title"><span>Summer </span><span>Programme</span></h1>
   </div></div>
   <svg class="ib-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="ib-ink" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".45" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
