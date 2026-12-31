@@ -20,7 +20,7 @@
   var SPAN = +cv.dataset.span || 1960;                                                                       // how many points the land's sheet holds across, from 40: the home page's is carried on to the right (tools/dzong/extend.py)
   var gl = cv.getContext('webgl', { antialias: false, alpha: false });
   if (!gl) sec.classList.add('flat');                                                                        // no moving picture here: the still valley shows
-  if (!gl) { if (head) head.classList.remove('quiet', 'glass'); return; }
+  if (!gl) { if (head) head.classList.remove('quiet'); return; }
   var motion = document.documentElement.classList.contains('motion');
   var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   // The mountains' edge, as distance makes it: soft, clear in one place and lost in the haze at another, never one hard line cut
@@ -333,9 +333,9 @@
       var r = sec.getBoundingClientRect(), g = motion ? Math.min(1, Math.max(0, -r.top / (r.height * 0.42))) : 0, e = 1 - Math.pow(1 - g, 1.4), s = side(r.width) * (1 - e);
       panel.style.clipPath = full ? 'none' : 'inset(0 ' + s.toFixed(1) + 'px 0 ' + s.toFixed(1) + 'px round ' + (4 * (1 - e)).toFixed(1) + 'px)';
       sunk = motion ? Math.max(0, -r.top) * 0.42 : 0;
-      if (head && cap) {                                                                                     // the bar turns solid as the letters reach it, and takes up the name once they have passed
+      if (head && cap) {                                                                                     // the bar takes up the name once the letters have passed
         var gone = -r.top, pace = motion ? 0.58 : 1, bar = head.offsetHeight;
-        head.classList.toggle('glass', full && gone < Math.max(24, (heads - bar - 6) / pace)); head.classList.toggle('quiet', document.body.classList.contains('hand') && gone < Math.max(40, (stands - bar) / pace));
+        head.classList.toggle('quiet', document.body.classList.contains('hand') && gone < Math.max(40, (stands - bar) / pace));
       }
     };
     seat(); window.addEventListener('scroll', seat, { passive: true }); window.addEventListener('resize', seat);

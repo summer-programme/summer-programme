@@ -28,9 +28,9 @@
 w.coverPick=function(){var W=w.innerWidth,v=w.innerHeight,H=W/v>=1.25?Math.max(.84*v,Math.min(.45*W+92,1.18*v)):.84*v,k=Math.min(3,w.devicePixelRatio||1,Math.max(1,Math.sqrt(5e6/(W*H)))),u=W/H<1.25?Math.max(Math.min(W/800,H/1290),H*.74/1110):W/1960,n=1960*u*k*.9,i=0,c=navigator.connection;if(c&&c.saveData)return S[0];while(i<3&&S[i][0]<n)i++;return S[i]};
 w.coverAsk=function(){var p=w.coverPick(),u='media/c-one'+p[1]+'.webp?v=2';return{w:p[0],url:u,got:fetch(u,{priority:'high'}).then(function(r){if(!r.ok)throw 0;return r.blob()})}};
 if(w.fetch&&w.createImageBitmap&&w.Promise)w.coverLand=w.coverAsk()})(window)</script>
-<link rel="stylesheet" href="assets/site.css?v=633">
-<script src="assets/site.js?v=420" defer data-index="assets/search-index.js?v=420"></script>
-<script src="assets/vale.js?v=420" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=634">
+<script src="assets/site.js?v=421" defer data-index="assets/search-index.js?v=421"></script>
+<script src="assets/vale.js?v=421" defer></script>
 <link rel="preload" as="image" href="media/c-one-first.webp?v=2" fetchpriority="high">
 <link rel="preload" as="image" href="media/c-one-air.webp?v=2" fetchpriority="high">
 <link rel="preload" as="image" href="media/c-sea.webp?v=2" fetchpriority="high">
@@ -38,7 +38,7 @@ if(w.fetch&&w.createImageBitmap&&w.Promise)w.coverLand=w.coverAsk()})(window)</s
 </head>
 <body class="home hand clear">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head quiet glass">
+<header class="site-head quiet">
   <div class="wrap">
     <a class="brand" href="./"><img src="assets/dgi-wordmark-s.webp" width="1000" height="350" alt="Druk Gyalpo’s Institute"><span>Summer Programme</span></a>
     <nav class="nav" id="nav" aria-label="Main">

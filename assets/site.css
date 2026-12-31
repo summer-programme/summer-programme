@@ -279,11 +279,9 @@ h3{font:600 1.18rem/1.3 var(--sans);letter-spacing:-.015em}
 @media (max-aspect-ratio:1/1){ .ib:not(.ib-full) .ib-title{font-size:13vw} .ib-title span{display:block} }
 .ib-night .ib-panel{background:#05070c}
 /* the name is said once: while it stands in the sky the bar shows only the DGI logo, and takes the name up when it has gone (.hand, assets/vale.js);
-   .clear: the picture runs to the edges of the screen and the bar is clear glass over it until then */
+   .clear: the picture runs to the edges of the screen, behind the bar, which has its own background from the start as on every page */
 .brand span{transition:opacity .35s,transform .35s cubic-bezier(.25,.1,.25,1)} .js .hand .site-head.quiet .brand span{opacity:0;transform:translateY(7px)}
 .ib-full .ib-stage{height:84svh} .ib-full .ib-panel{clip-path:none!important}
-.js .clear:not(.menu-open):not(.search-open) .site-head.glass:not(.dd-on)::before{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.js .clear .site-head.glass :is(.nav>ul>li>a,.nav .dd-btn,.search-btn){color:#1d1d1f}
 @media (max-width:734px){ .ib-panel{clip-path:inset(0 14px round 4px)} }
 
 @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
